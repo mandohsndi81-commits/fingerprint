@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1b33">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ئامادەبوون">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Fingerprint Attendance Pro — سیستەمێ ئامادەبوونا کارمەندان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060c1a;--panel:#0c1630;--panel2:#101c3a;--line:rgba(255,255,255,.08);--text:#e2e8f0;--muted:#94a3b8;--soft:rgba(255,255,255,.05);
+--cyan:#06b6d4;--emerald:#10b981;--purple:#8b5cf6;--amber:#d97706;--rose:#e11d48;--navy:#0b1b33;
+--c-present:#10b981;--c-late:#d97706;--c-absent:#e11d48;--shadow:0 10px 30px rgba(0,0,0,.35)}
+html.light{--bg:#eef2f7;--panel:#ffffff;--panel2:#f8fafc;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--soft:#f1f5f9;
+--c-present:#059669;--c-late:#d97706;--c-absent:#e11d48;--shadow:0 8px 24px rgba(15,23,42,.08)}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans Arabic','Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)} .small{font-size:12px}
+/* layout */
+.shell{display:flex;min-height:100vh}
+.side{width:260px;flex-shrink:0;background:linear-gradient(180deg,#0a1530,#071026);color:#e2e8f0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;border-inline-start:1px solid rgba(255,255,255,.06)}
+.brand{display:flex;gap:12px;align-items:center;padding:20px 18px}
+.logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--cyan),var(--purple));box-shadow:0 6px 20px rgba(6,182,212,.35)}
+.brand b{display:block;font-size:15px;line-height:1.2} .brand span{font-size:11px;color:#94a3b8}
+.nav{flex:1;overflow:auto;padding:6px 10px}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:#cbd5e1;margin-bottom:3px;transition:.15s;border:1px solid transparent}
+.nav a:hover{background:rgba(255,255,255,.05)}
+.nav a.on{background:linear-gradient(90deg,rgba(139,92,246,.18),rgba(6,182,212,.18));border-color:rgba(6,182,212,.35);color:#fff;font-weight:600}
+.nav a i{font-style:normal;font-size:11px;color:#64748b;width:16px}
+.nav a.kiosk-link{color:#34d399}
+.nav .out{color:#fb7185}
+.side-foot{padding:12px;border-top:1px solid rgba(255,255,255,.06)}
+.side-foot.nav{flex:none;overflow:visible}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:12px 24px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+.top .clock{font-weight:700;font-size:16px}
+.content{padding:24px;max-width:1400px;width:100%;margin:0 auto}
+.dev-tag{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:8px;direction:ltr;padding:5px 14px 5px 6px;border-radius:999px;background:rgba(15,23,42,.72);color:#e2e8f0;font:700 13px/1 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.2px;white-space:nowrap;cursor:default;transition:transform .4s cubic-bezier(.2,.9,.3,1.5),box-shadow .4s;vertical-align:middle}
+.dev-tag::before{content:'';position:absolute;inset:-1.5px;z-index:-1;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--dta,0deg),#06b6d4,#8b5cf6,#ec4899,#f59e0b,#06b6d4);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:dtSpin 4s linear infinite}
+.dev-tag::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);background-size:260% 100%;animation:dtSweep 3.6s ease-in-out infinite}
+.dev-tag:hover{transform:translateY(-2px) scale(1.05);box-shadow:0 10px 30px -8px rgba(139,92,246,.7),0 0 26px rgba(6,182,212,.35)}
+.dev-tag .dt-ic{position:relative;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#06b6d4,#8b5cf6,#ec4899);background-size:200% 200%;color:#fff;font-style:normal;animation:dtGrad 3s ease infinite,dtGlow 2.4s ease-in-out infinite}
+.dev-tag .dt-ic svg{animation:dtCode 2.4s ease-in-out infinite}
+.dev-tag .dt-ic::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:1.5px solid rgba(34,211,238,.7);animation:ring 2.4s ease-out infinite}
+.dev-tag .dt-tx{display:inline-flex;align-items:center;gap:6px}
+.dev-tag b{display:inline-flex}
+.dev-tag em{display:inline-block;font-style:normal;background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6,#fbbf24,#22d3ee);background-size:500% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:dtWave 2.8s ease-in-out infinite,dtHue 5s linear infinite;animation-delay:calc(var(--i) * .12s),calc(var(--i) * -.4s)}
+.dev-tag .dt-dev{color:#cbd5e1}
+.dev-tag .dt-caret{display:inline-block;width:7px;height:13px;margin-left:-3px;border-radius:1px;background:#22d3ee;box-shadow:0 0 8px #22d3ee;animation:dtBlink 1s steps(1) infinite}
+.dev-tag .dt-sp{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px #a78bfa;opacity:0;pointer-events:none;animation:dtTw 3s ease-in-out infinite}
+.dev-tag .dt-sp:nth-child(3){top:-4px;right:18%;animation-delay:.2s}
+.dev-tag .dt-sp:nth-child(4){bottom:-4px;right:46%;animation-delay:1.2s;box-shadow:0 0 8px 2px #22d3ee}
+.dev-tag .dt-sp:nth-child(5){top:30%;right:-4px;animation-delay:2.1s;box-shadow:0 0 8px 2px #f472b6}
+.dev-tag.big{font-size:16px;padding:7px 18px 7px 8px;gap:10px;box-shadow:0 14px 40px -14px rgba(139,92,246,.8)}
+.dev-tag.big .dt-ic{width:34px;height:34px}
+.dev-tag.big .dt-caret{height:16px;width:8px}
+.dev-tag.big em{animation:dtIn .7s cubic-bezier(.2,.9,.3,1.4) backwards,dtWave 2.8s ease-in-out infinite,dtHue 5s linear infinite;animation-delay:calc(var(--i) * .09s + .15s),calc(var(--i) * .12s + 1.2s),calc(var(--i) * -.4s)}
+.dev-tag.big .dt-dev{animation:dtType 1.1s steps(9) .7s backwards;overflow:hidden;display:inline-block}
+@property --dta{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes dtSpin{to{--dta:360deg}}
+@keyframes dtSweep{0%,30%{background-position:130% 0}70%,100%{background-position:-30% 0}}
+@keyframes dtGrad{50%{background-position:100% 100%}}
+@keyframes dtGlow{50%{box-shadow:0 0 14px 2px rgba(139,92,246,.75)}}
+@keyframes dtCode{0%,70%,100%{transform:none}80%{transform:scale(1.25) rotate(-8deg)}90%{transform:scale(.95) rotate(6deg)}}
+@keyframes dtWave{0%,55%,100%{transform:none}25%{transform:translateY(-3px) scale(1.08)}}
+@keyframes dtHue{to{background-position:500% 0}}
+@keyframes dtBlink{50%{opacity:0}}
+@keyframes dtTw{0%,100%{opacity:0;transform:scale(.3)}45%{opacity:1;transform:scale(1)}60%{opacity:0;transform:scale(.4)}}
+@keyframes dtIn{from{opacity:0;transform:translateY(-14px) rotate(-20deg) scale(.4);filter:blur(4px)}}
+@keyframes dtType{from{max-width:0}to{max-width:9ch}}
+@media (prefers-reduced-motion:reduce){.dev-tag,.dev-tag *,.dev-tag::before,.dev-tag::after,.dev-tag .dt-ic::after{animation:none!important;transition:none!important}}
+@media (max-width:520px){.top .dev-tag .dt-tx,.top .dev-tag .dt-sp{display:none}.top .dev-tag{padding:4px}}
+.k-pin-btn{margin-top:16px;padding:11px 22px;border-radius:999px;border:1px solid rgba(129,140,248,.45);background:rgba(99,102,241,.14);color:#c7d2fe;font:inherit;font-size:15px;cursor:pointer;transition:.25s}
+.k-pin-btn:hover:not(:disabled){background:rgba(99,102,241,.28);transform:translateY(-1px);box-shadow:0 8px 26px -8px rgba(99,102,241,.8)}
+.k-pin-btn:disabled{opacity:.4;cursor:default}
+.pin-dots{display:flex;gap:14px;justify-content:center;direction:ltr;margin:18px 0 6px}
+.pin-dots span{width:18px;height:18px;border-radius:50%;border:2px solid rgba(199,210,254,.6);transition:.2s}
+.pin-dots span.on{background:#a5b4fc;border-color:#a5b4fc;box-shadow:0 0 12px #818cf8;transform:scale(1.1)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,84px);gap:12px;justify-content:center;direction:ltr;margin-top:14px}
+.pin-pad button{height:72px;border-radius:20px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font-family:inherit;font-size:28px;font-weight:700;line-height:1;cursor:pointer;transition:.15s}
+.pin-pad button:hover:not(:disabled){background:rgba(255,255,255,.14)}
+.pin-pad button:active:not(:disabled){transform:scale(.94)}
+.pin-pad button.ok{background:linear-gradient(135deg,#10b981,#047857);border-color:transparent}
+.pin-pad button:disabled{opacity:.35;cursor:default}
+.xs-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;line-height:1.5;background:linear-gradient(135deg,rgba(245,158,11,.16),rgba(236,72,153,.16));color:#f59e0b;border:1px solid rgba(245,158,11,.5);white-space:nowrap}
+.k-xs{margin:12px auto 6px;max-width:560px;padding:12px 18px;border-radius:16px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.45);color:#fde68a;font-size:15px;line-height:1.8;animation:pop .4s}
+.demo-bar{background:linear-gradient(90deg,#6d28d9,#7c3aed);color:#fff;text-align:center;padding:6px 12px;font-size:13px;font-weight:600}
+.menu-btn{display:none}
+html,body{overflow-x:hidden}
+@media (max-width:900px){.side{display:none;position:fixed;inset-block:0;inset-inline-start:0;z-index:30;box-shadow:0 0 40px rgba(0,0,0,.6)}.side.open{display:flex}.menu-btn{display:inline-flex}.role-badge{display:none}.content{padding:14px}.top{padding:10px 14px}}
+/* components */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.card-h{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.card-h h3{margin:0;font-size:15px}
+.card-b{padding:16px 18px}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.ph h1{margin:0;font-size:24px} .ph p{margin:2px 0 0;color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))} .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g-dash{grid-template-columns:2fr 1fr}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g-dash,.g3{grid-template-columns:1fr}}
+@media (max-width:560px){.g2{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:600;white-space:nowrap;transition:.15s}
+.btn:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.p{background:linear-gradient(135deg,#0891b2,#06b6d4);border-color:transparent;color:#fff}
+.btn.s{background:linear-gradient(135deg,#059669,#10b981);border-color:transparent;color:#fff}
+.btn.d{background:linear-gradient(135deg,#be123c,#e11d48);border-color:transparent;color:#fff}
+.btn.v{background:linear-gradient(135deg,#6d28d9,#8b5cf6);border-color:transparent;color:#fff}
+.btn.sm{height:30px;padding:0 10px;font-size:12px;border-radius:9px}
+.btn.ghost{background:transparent}
+.input,select.input,textarea.input{height:40px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);width:100%;outline:none}
+textarea.input{height:auto;padding:10px 12px}
+.input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(6,182,212,.2)}
+label.f{display:block} label.f span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.tbl-wrap{overflow:auto}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:start;font-weight:600;color:var(--muted);font-size:12px;padding:10px 12px;background:var(--soft);white-space:nowrap}
+.tbl td{padding:10px 12px;border-top:1px solid var(--line);white-space:nowrap}
+.tbl tr:hover td{background:var(--soft)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid transparent}
+.b-present{background:rgba(16,185,129,.14);color:#10b981;border-color:rgba(16,185,129,.3)}
+.b-late{background:rgba(217,119,6,.15);color:#f59e0b;border-color:rgba(217,119,6,.3)}
+.b-absent{background:rgba(225,29,72,.14);color:#fb7185;border-color:rgba(225,29,72,.3)}
+.b-working{background:rgba(6,182,212,.14);color:#22d3ee;border-color:rgba(6,182,212,.3)}
+.b-onbreak{background:rgba(139,92,246,.15);color:#a78bfa;border-color:rgba(139,92,246,.3)}
+.b-upcoming,.b-off,.b-gray{background:var(--soft);color:var(--muted);border-color:var(--line)}
+.b-pending{background:rgba(217,119,6,.15);color:#f59e0b} .b-approved{background:rgba(16,185,129,.14);color:#10b981} .b-rejected{background:rgba(225,29,72,.14);color:#fb7185}
+.b-demo{background:rgba(139,92,246,.18);color:#a78bfa;border-color:rgba(139,92,246,.35)}
+html.light .b-present{color:#047857} html.light .b-late,html.light .b-pending{color:#b45309} html.light .b-absent,html.light .b-rejected{color:#be123c} html.light .b-working{color:#0e7490} html.light .b-onbreak,html.light .b-demo{color:#6d28d9} html.light .b-approved{color:#047857}
+.stat{padding:16px;display:flex;justify-content:space-between;gap:10px}
+.stat .lbl{color:var(--muted);font-size:13px;font-weight:600}
+.stat .val{font-size:28px;font-weight:800;line-height:1.3}
+.stat .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;flex-shrink:0}
+.alert{padding:12px 16px;border-radius:14px;border:1px solid;display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.alert.warn{background:rgba(217,119,6,.1);border-color:rgba(217,119,6,.35)}
+.alert.info{background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.35)}
+.alert.cy{background:rgba(6,182,212,.08);border-color:rgba(6,182,212,.3)}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(6,182,212,.15);color:var(--cyan);font-weight:700;flex-shrink:0}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--soft);border-radius:12px;width:fit-content;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:6px 14px;border-radius:9px;cursor:pointer;font-weight:600;color:var(--muted)}
+.tabs button.on{background:var(--panel);color:var(--text);box-shadow:var(--shadow)}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar>div{height:100%;border-radius:99px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+/* modal + toast */
+#modal{position:fixed;inset:0;background:rgba(2,6,23,.65);display:none;align-items:center;justify-content:center;z-index:50;padding:16px;backdrop-filter:blur(3px)}
+#modal.on{display:flex}
+#modal .box{background:var(--panel);border:1px solid var(--line);border-radius:20px;width:100%;max-width:640px;max-height:90vh;overflow:auto;box-shadow:0 30px 60px rgba(0,0,0,.5);animation:pop .18s ease}
+#modal .box.wide{max-width:960px}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+#toasts{position:fixed;bottom:18px;left:18px;z-index:60;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);min-width:240px;animation:pop .2s ease;border-inline-start:4px solid var(--cyan)}
+.toast.err{border-inline-start-color:var(--rose)} .toast.ok{border-inline-start-color:var(--emerald)}
+/* kiosk */
+.kiosk{min-height:100vh;background:radial-gradient(ellipse at top,#13224a,#050a18 65%);color:#fff;display:flex;flex-direction:column}
+.k-top{display:flex;justify-content:space-between;align-items:center;padding:18px 28px}
+.k-clock{font-size:52px;font-weight:800;letter-spacing:2px}
+.k-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+.fp-btn{width:300px;height:300px;border-radius:50%;border:0;cursor:pointer;background:linear-gradient(135deg,#06b6d4,#4f46e5);display:grid;place-items:center;position:relative;box-shadow:0 0 80px rgba(6,182,212,.35);transition:transform .2s}
+.fp-btn:hover{transform:scale(1.03)} .fp-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.fp-btn::before,.fp-btn::after{content:'';position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(6,182,212,.45);animation:ring 2.4s infinite}
+.fp-btn::after{animation-delay:1.2s}
+@keyframes ring{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.18);opacity:0}}
+.fp-btn.scan .scanline{position:absolute;left:18%;right:18%;height:3px;background:#a5f3fc;box-shadow:0 0 18px #22d3ee;animation:scan 1s ease-in-out infinite alternate;top:20%}
+@keyframes scan{to{top:78%}}
+.k-title{font-size:34px;font-weight:800;margin:28px 0 4px}
+.k-sub{color:#94a3b8;font-size:17px}
+.k-res{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;margin-bottom:18px;animation:pop .3s ease}
+.k-actions{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:16px;margin-top:24px}
+.k-actions button{height:110px;border-radius:22px;border:0;font-size:22px;font-weight:800;color:#fff;cursor:pointer}
+.k-demo{margin-top:26px;background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.4);border-radius:16px;padding:12px 16px;max-width:560px;width:100%}
+.k-shifts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:18px}
+.k-shifts span{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);border-radius:999px;padding:5px 14px;font-size:13px;color:#cbd5e1}
+/* kiosk v2 */
+.kiosk{position:relative;overflow:hidden;background:radial-gradient(ellipse at top,#12204a,#040816 70%)}
+.k-blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.35;pointer-events:none;animation:float 18s ease-in-out infinite}
+.k-blob.b1{width:520px;height:520px;background:#06b6d4;top:-160px;right:-120px}
+.k-blob.b2{width:460px;height:460px;background:#8b5cf6;bottom:-180px;left:-120px;animation-delay:-6s}
+.k-blob.b3{width:320px;height:320px;background:#10b981;top:40%;left:45%;opacity:.18;animation-delay:-12s}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,30px) scale(1.08)}}
+.k-top,.k-center,.k-shifts{position:relative;z-index:1}
+.k-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;width:100%;max-width:980px;margin-bottom:34px}
+.k-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 10px;border-radius:24px;cursor:pointer;color:#fff;
+  background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1.5px solid rgba(255,255,255,.1);backdrop-filter:blur(10px);transition:.2s}
+.k-tile:hover{transform:translateY(-3px);border-color:var(--c)}
+.k-tile:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.k-tile.on{background:linear-gradient(160deg,var(--c),var(--d));border-color:transparent;box-shadow:0 14px 40px -8px var(--c),0 0 0 4px rgba(255,255,255,.12);transform:translateY(-3px)}
+.k-tile-ic{width:66px;height:66px;border-radius:20px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);transition:.2s}
+.k-tile.on .k-tile-ic{background:rgba(255,255,255,.2);color:#fff}
+.k-tile-t{font-size:20px;font-weight:800}
+.k-tile-s{font-size:12.5px;color:rgba(255,255,255,.65)}
+.k-tile.on .k-tile-s{color:rgba(255,255,255,.9)}
+.k-avatar{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;font-size:46px;font-weight:800;background:linear-gradient(135deg,#06b6d4,#8b5cf6);box-shadow:0 0 60px rgba(6,182,212,.4)}
+.k-hello{font-size:22px;font-weight:800;letter-spacing:.5px}
+.k-name{font-size:42px;font-weight:800;line-height:1.3}
+.k-msg{font-size:20px;color:#cbd5e1;font-weight:600}
+.k-time{font-size:58px;font-weight:800;margin:4px 0 10px;letter-spacing:2px}
+.k-infos{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.k-info{min-width:170px;padding:12px 18px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px)}
+.k-info-l{font-size:12.5px;color:#94a3b8;font-weight:600}
+.k-info-v{font-size:22px;font-weight:800}
+.k-warn{margin-top:14px;padding:10px 18px;border-radius:14px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);color:#fcd34d;font-weight:600;max-width:640px}
+.k-tl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:18px;padding:12px 16px;border-radius:20px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08)}
+.k-tl-i{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c)}
+.k-tl-i b{color:#fff;font-size:15px}
+.k-tl-i.wait{opacity:.4;border-style:dashed}
+.k-tl-i.hi{background:var(--c);color:#fff;box-shadow:0 0 24px var(--c)}
+.k-tl-l{font-size:11px;font-weight:600;line-height:1.2}
+.k-tl-i.hi .k-tl-l{color:#fff}
+.k-tl-arrow{color:#475569}
+@media (max-width:820px){.k-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:22px}.k-tile{padding:14px 8px}.k-tile-t{font-size:17px}.fp-btn{width:220px;height:220px}.k-clock{font-size:34px}.k-name{font-size:30px}.k-time{font-size:42px}.k-title{font-size:24px}.k-top{padding:14px}.k-info{min-width:140px}.k-top>.row:first-child .small{display:none}.k-top>.row:first-child b{font-size:14px!important}.k-top .logo{width:40px!important;height:40px!important}}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at top,#13224a,#050a18 70%)}
+.login .card{width:100%;max-width:420px;padding:28px}
+.fingers{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.fingers button{padding:8px 4px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:11px}
+.fingers button.on{border-color:var(--cyan);background:rgba(6,182,212,.15);color:var(--cyan);font-weight:700}
+.steps{display:flex;gap:10px;justify-content:center;margin:18px 0}
+.steps div{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-weight:800}
+.steps div.done{background:var(--emerald);border-color:var(--emerald);color:#fff}
+.steps div.cur{border-color:var(--cyan);color:var(--cyan);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(6,182,212,.15)}}
+.sync-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;border:1px solid var(--line);background:var(--soft)}
+.sync-pill i{width:8px;height:8px;border-radius:50%;background:#94a3b8}
+.sync-pill.s-ok{color:#10b981;border-color:rgba(16,185,129,.4)}.sync-pill.s-ok i{background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.2)}
+.sync-pill.s-busy{color:#06b6d4}.sync-pill.s-busy i{background:#06b6d4;animation:pulse 1s infinite}
+.sync-pill.s-off{color:#f59e0b;border-color:rgba(245,158,11,.45)}.sync-pill.s-off i{background:#f59e0b}
+.sync-pill.s-err{color:#e11d48;border-color:rgba(225,29,72,.45)}.sync-pill.s-err i{background:#e11d48}
+.sync-btn{padding:0 8px;font-size:16px}
+.bnav{display:none}
+@media (max-width:900px){
+ .bnav{display:flex;position:fixed;bottom:0;inset-inline:0;z-index:25;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .bnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:12px;color:var(--muted);font-size:11px;font-weight:700;text-decoration:none}
+ .bnav a.on{color:#06b6d4;background:rgba(6,182,212,.1)}
+ .content{padding-bottom:96px!important}
+ .top .dev-tag,.top .clock{display:none}
+ .sync-pill{font-size:11px;padding:3px 8px}.sync-pill span{display:none}
+ #toasts{bottom:84px!important}
+}
+.rp-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:14px}
+.rp-type{display:flex;gap:10px;align-items:center;text-align:start;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;cursor:pointer;transition:.2s}
+.rp-type:hover{transform:translateY(-2px);border-color:rgba(6,182,212,.5);box-shadow:var(--shadow)}
+.rp-type.on{background:linear-gradient(135deg,rgba(6,182,212,.18),rgba(139,92,246,.18));border-color:rgba(6,182,212,.7);box-shadow:0 8px 24px -10px rgba(6,182,212,.6)}
+.rp-type-ic{width:40px;height:40px;flex-shrink:0;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--soft)}
+.rp-type b{display:block;font-size:14px}.rp-type small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px;line-height:1.4}
+@media (max-width:700px){.rp-types{grid-template-columns:repeat(2,1fr);gap:8px}.rp-type small{display:none}.rp-type{padding:9px 10px}.rp-type-ic{width:34px;height:34px;font-size:17px}}
+.rp-filters{margin-bottom:16px}.rp-filters .card-b{align-items:flex-end}
+.rp-doc{animation:pop .3s ease}
+.rp-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:20px 22px;border-radius:20px;margin-bottom:16px;background:linear-gradient(135deg,#0b1b33,#132a52 60%,#2a1d5c);color:#fff;border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden}
+.rp-head::after{content:'';position:absolute;inset:auto -60px -80px auto;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(6,182,212,.35),transparent 70%)}
+.rp-co{font-size:12.5px;color:#93c5fd;font-weight:700;letter-spacing:.3px}
+.rp-title{margin:2px 0;font-size:22px}.rp-sub{color:#cbd5e1;font-size:13px}
+.rp-meta{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.rp-meta div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 12px;min-width:110px}
+.rp-meta span{display:block;font-size:11px;color:#94a3b8}.rp-meta b{font-size:13.5px}
+.rp-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+@media (min-width:1280px){.rp-kpis{grid-template-columns:repeat(6,1fr)}.rp-kpi{padding:14px 12px}.rp-kpi-v{font-size:23px}}
+@media (max-width:700px){.rp-kpis{grid-template-columns:repeat(2,1fr)}}
+.rp-kpi{display:flex;gap:12px;padding:16px;border-radius:18px;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--k);box-shadow:var(--shadow)}
+.rp-kpi-ic{width:44px;height:44px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--k) 16%,transparent)}
+.rp-kpi-b{flex:1;min-width:0}.rp-kpi-l{color:var(--muted);font-size:12.5px;font-weight:700}.rp-kpi-v{font-size:26px;font-weight:800;line-height:1.25}
+.rp-kpi-s{color:var(--muted);font-size:11.5px;margin-top:2px}
+.rp-prog{height:6px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:6px}.rp-prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#06b6d4,#10b981)}
+.rp-grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:16px}
+.rp-grid .rp-card:nth-child(n+3){grid-column:auto}
+@media (min-width:1100px){.rp-grid{grid-template-columns:repeat(3,1fr)}.rp-wide{grid-column:span 2}}
+@media (max-width:900px){.rp-grid{grid-template-columns:1fr}}
+.rp-card{padding:16px}
+.rp-ch-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.rp-ch-h b{font-size:14.5px}
+.rp-svg{color:var(--text);direction:ltr;display:block}
+.rp-svg [data-tip]:hover{opacity:.85}
+.rp-stack{display:flex;gap:2px;height:18px;border-radius:6px;overflow:hidden;direction:ltr}.rp-stack i{display:block;min-width:3px}
+.rp-legend{display:grid;gap:6px;margin-top:10px;font-size:13px}.rp-legend div{display:flex;align-items:center;gap:8px}
+.rp-legend i{width:10px;height:10px;border-radius:3px}.rp-legend b{margin-inline-start:auto}.rp-legend span{width:42px;text-align:end;font-size:12px}
+.rp-bar{display:grid;grid-template-columns:minmax(90px,1.2fr) 2fr auto;align-items:center;gap:10px;padding:6px 0;font-size:13px}
+.rp-bar-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.rp-rank{width:20px;height:20px;flex-shrink:0;border-radius:6px;background:var(--soft);display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--muted)}
+.rp-bar-t{height:10px;border-radius:0 4px 4px 0;background:var(--soft);overflow:hidden;direction:ltr}.rp-bar-t div{height:100%;border-radius:0 4px 4px 0;transition:width .6s ease}
+.rp-bar b{min-width:52px;text-align:end}
+.rp-table .tbl-wrap{max-height:620px}
+.rp-tbl thead th{position:sticky;top:0;z-index:1;cursor:pointer;user-select:none;white-space:nowrap}
+.rp-tbl th:hover{color:var(--cyan,#06b6d4)}.rp-tbl th.sorted{color:#06b6d4}
+.rp-sort{font-size:10px;opacity:.55;margin-inline-start:4px}
+.rp-tbl tbody tr:nth-child(even){background:var(--soft)}
+.rp-tbl tbody tr:hover{background:rgba(6,182,212,.08)}
+.rp-tbl tfoot td{position:sticky;bottom:0;background:var(--panel2);border-top:2px solid rgba(6,182,212,.5);padding-top:10px;padding-bottom:10px}
+.rp-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:10px 4px;color:var(--muted);font-size:12px}
+.rp-sign{display:none}
+#tip{position:fixed;z-index:99;pointer-events:none;opacity:0;transition:opacity .12s;background:#0f172a;color:#f1f5f9;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:7px 11px;font-size:12.5px;line-height:1.6;white-space:pre-line;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:260px}
+.print-only{display:none}
+@media print{
+ body{background:#fff;color:#000;font-size:11px}
+ .side,.top,.no-print,.demo-bar,#toasts{display:none!important}
+ .content{padding:0;max-width:none}
+ .card{box-shadow:none;border-color:#ccc;background:#fff}
+ .print-only{display:block}
+ .tbl th{background:#0b1b33!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .rp-head{border-radius:10px;padding:12px 16px} .rp-kpis{grid-template-columns:repeat(3,1fr);gap:8px} .rp-kpi{box-shadow:none;padding:10px;background:#fff;border-color:#ccc}
+ .rp-kpi-v{font-size:18px} .rp-grid{grid-template-columns:2fr 1fr!important;gap:8px} .rp-wide{grid-column:span 1!important} .rp-card{break-inside:avoid;background:#fff}
+ .rp-table .tbl-wrap{max-height:none;overflow:visible} .rp-tbl thead th,.rp-tbl tfoot td{position:static} .rp-tbl tbody tr:nth-child(even){background:#f1f5f9}
+ .rp-sign{display:flex!important;justify-content:space-between;margin-top:40px;font-size:12px} .rp-foot .dev-tag{display:none} #tip{display:none}
+ body.print-modal #app{display:none} body.print-modal #modal{position:static;background:none;display:block;padding:0} body.print-modal #modal .box{box-shadow:none;border:0;max-height:none}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"><div class="box" id="modal-box"></div></div>
+<div id="toasts"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Fingerprint Attendance Pro — single-file edition (وەشانا ئێک فایل)
+   - All data is stored in this browser (localStorage).
+   - A web page cannot read a USB fingerprint scanner, so fingerprint
+     scans here are SIMULATED and clearly labelled DEMO. Real scanning
+     needs the full system (server + Windows bridge service).
+   ===================================================================== */
+
+const KEY = 'fap-standalone-v1';
+const MIN = 60000, HOUR = 3600000;
+const T = {
+  nav: [
+    ['dashboard', 'داشبۆرد', 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
+    ['employees', 'کارمەندان', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'],
+    ['enroll', 'تۆمارکرنا پەنجەمۆر', 'M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4M14 13.12c0 2.38 0 6.38-1 8.88M17.29 21.02c.12-.6.43-2.3.5-3.02M2 12a10 10 0 0 1 18-6M2 16h.01M21.8 16c.2-2 .131-5.354 0-6M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2M8.65 22c.21-.66.45-1.32.57-2M9 6.8a6 6 0 0 1 9 5.2v2'],
+    ['attendance', 'هاتن و چوون', 'M12 6v6l4 2M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20'],
+    ['shifts', 'شێفتێن کار', 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2'],
+    ['breaks', 'پشوویا کارمەندان', 'M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4ZM6 2v2M10 2v2M14 2v2'],
+    ['reports', 'ڕاپۆرت', 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 18v-2M12 18v-4M16 18v-6'],
+    ['salary', 'حسابێ مووچە', 'M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4'],
+    ['devices', 'ئامێرێن پەنجەمۆر', 'M4 4h16v16H4zM9 9h6v6H9zM9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3'],
+    ['settings', 'ڕێکخستن', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1'],
+  ],
+  status: { present: 'ئامادە', late: 'دەرەنگ', absent: 'نەئامادە', upcoming: 'هێشتا دەست پێ نەکرییە', off: 'ڕۆژا بێهنڤەدانێ', working: 'ل سەر کاری', onbreak: 'ل پشوویێ' },
+  review: { pending: 'ل بەندا پێداچوونێ', approved: 'پەسەندکری', rejected: 'ڕەتکری' },
+  actions: { check_in: 'هاتنا کاری', break_start: 'چوونا پشوویێ', break_end: 'هاتنا ژ پشوویێ', check_out: 'چوونا مالێ' },
+  methods: { fingerprint: 'پەنجەمۆر', pin: 'ژمارا تایبەت', demo: 'تاقیکرن (نمایش)', manual: 'دەستی', auto: 'ئۆتۆماتیکی' },
+  weekdays: ['', 'دووشەمب', 'سێشەمب', 'چارشەمب', 'پێنجشەمب', 'ئەینی', 'شەمبی', 'یەکشەمب'],
+  fingers: ['', 'تبلا مەزن یا ڕاستێ', 'تبلا نیشاندانێ یا ڕاستێ', 'تبلا ناڤنجی یا ڕاستێ', 'تبلا ئەنگوستیلێ یا ڕاستێ', 'تبلا بچووک یا ڕاستێ',
+    'تبلا مەزن یا چەپێ', 'تبلا نیشاندانێ یا چەپێ', 'تبلا ناڤنجی یا چەپێ', 'تبلا ئەنگوستیلێ یا چەپێ', 'تبلا بچووک یا چەپێ'],
+  demo: 'دۆخێ نمایشێ — ئەڤە ناسینا ڕاستەقینە یا پەنجەمۆرێ نینە. تەنێ بۆ تاقیکرنێ.',
+};
+
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const pad = (n) => String(n).padStart(2, '0');
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const dk = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseDk = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDk = (k, n) => { const d = parseDk(k); d.setDate(d.getDate() + n); return dk(d); };
+const isoWd = (k) => { const w = parseDk(k).getDay(); return w === 0 ? 7 : w; };
+const today = () => dk(new Date());
+const monthNow = () => today().slice(0, 7);
+const fmtT = (ms) => (ms ? `${pad(new Date(ms).getHours())}:${pad(new Date(ms).getMinutes())}` : '—');
+const fmtTS = (ms) => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+const fmtDT = (ms) => (ms ? `${dk(new Date(ms))} ${fmtT(ms)}` : '—');
+const hm = (min) => { min = Math.max(0, Math.round(min || 0)); return `${Math.floor(min / 60)}:${pad(min % 60)}`; };
+const msTxt = (sec) => { sec = Math.max(0, Math.round(sec || 0)); return `${Math.floor(sec / 60)}:${pad(sec % 60)}`; };
+const num = (v) => `<span class="num">${esc(v)}</span>`;
+const money = (v) => num(Math.round(v).toLocaleString('en-US')) + ' ' + esc(st.settings.currency);
+const toLocalInput = (ms) => { const d = new Date(ms); return `${dk(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const icon = (path, size = 20, sw = 2) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+const FP = T.nav[2][2];
+const daysInMonth = (m) => { const [y, mo] = m.split('-').map(Number); return new Date(y, mo, 0).getDate(); };
+
+/* ---------- fingerprint device settings ---------- */
+// mode 'demo' = simulated (no biometrics). 'secugen' = SecuGen reader via SecuGen WebAPI (SgiBioSrv).
+// 'futronic' = Futronic reader (FS80H …) via the FapFutronic.exe helper (bridge-futronic/), same API shape.
+const DEV0 = { mode: 'demo', url: 'https://localhost:8443', lic: '', thr: 100, q: 50, eq: 60, timeout: 10000 };
+const dev = () => Object.assign({}, DEV0, st.dev || {});
+const MODES = {
+  secugen: { name: 'SecuGen USB', url: 'https://localhost:8443', thr: 100, svc: 'SecuGen WebAPI (SgiBioSrv)' },
+  futronic: { name: 'Futronic FS80H', url: 'http://localhost:8090', thr: 40, svc: 'FapFutronic.exe' },
+};
+const isReal = () => !!MODES[dev().mode];
+const devName = () => (MODES[dev().mode] || { name: 'DEMO' }).name;
+const fpOf = (e) => (isReal() ? (e.tpl || []).map((t) => t.f) : e.fp);
+
+/* ---------- state ---------- */
+let st;
+function defaults() {
+  return {
+    v: 1,
+    settings: { company: 'Fingerprint Attendance Pro', grace: 10, earlyGrace: 5, otMin: 15, earlyWindow: 120, dupSec: 60, autoCloseH: 6, currency: 'IQD', otMult: 1.5 },
+    shifts: [
+      { id: 'm', name: 'شێفتێ سپێدێ', start: '08:00', hours: 8, brk: 30, color: '#06b6d4' },
+      { id: 'e', name: 'شێفتێ ئێڤارێ', start: '16:00', hours: 8, brk: 30, color: '#8b5cf6' },
+      { id: 'n', name: 'شێفتێ شەڤێ', start: '00:00', hours: 8, brk: 30, color: '#10b981' },
+    ],
+    flexV: 1, employees: [], records: [], notifs: [], audit: [], lastScan: {}, salaryOk: {}, auth: null, seq: 1000, dev: { ...DEV0 },
+  };
+}
+function load() {
+  try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); st = Object.assign(defaults(), o);
+    // v2: nobody has a fixed shift — the shift is picked from the arrival time
+    if (!o.flexV) { st.employees.forEach((e) => { e.shift = 'any'; }); st.flexV = 1; save(); }
+    st.audit.forEach((a) => { if (!a.id) a.id = uid(); });
+    return; } } catch (e) { /* corrupted → reseed */ }
+  st = defaults(); seed(); save();
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(st)); if (CLOUD.on) cloudSoon(); }
+function audit(action, detail) { st.audit.unshift({ id: uid(), t: Date.now(), action, detail }); if (st.audit.length > 500) st.audit.length = 500; }
+function notify(text, kind = 'warn', id = null) { if (id && st.notifs.some((n) => n.id === id)) return; st.notifs.unshift({ id: id || uid(), t: Date.now(), text, kind, read: false }); if (st.notifs.length > 100) st.notifs.length = 100; }
+
+const shiftById = (id) => st.shifts.find((s) => s.id === id) || st.shifts[0];
+const FLEX = { id: 'any', name: 'گۆهۆڕبار', color: '#94a3b8', hours: 8, brk: 30 };
+const isFlex = (e) => e.shift === 'any';
+const empShift = (e) => (isFlex(e) ? FLEX : shiftById(e.shift));
+const shiftOpts = (cur) => `<option value="any" ${cur === 'any' ? 'selected' : ''}>🔄 گۆهۆڕبار — ل دویڤ دەمێ هاتنێ</option>` + st.shifts.map((s) => `<option value="${s.id}" ${s.id === cur ? 'selected' : ''}>${esc(s.name)} (${s.start}–${shiftEnd(s)})</option>`).join('');
+const empById = (id) => st.employees.find((e) => e.id === id);
+const shiftEnd = (sh) => { const [h, m] = sh.start.split(':').map(Number); const t = (h * 60 + m + sh.hours * 60) % 1440; return `${pad(Math.floor(t / 60))}:${pad(t % 60)}`; };
+function win(sh, k) { const [h, m] = sh.start.split(':').map(Number); const d = parseDk(k); d.setHours(h, m, 0, 0); const s = d.getTime(); return { s, e: s + sh.hours * HOUR }; }
+const isOff = (e, k) => (e.offDays || []).includes(isoWd(k));
+
+/* ---------- attendance logic ---------- */
+function metrics(r, now = Date.now()) {
+  const S = st.settings, end = r.out || now;
+  let br = 0;
+  for (const b of r.breaks) br += ((b.end || r.out || now) - b.start) / 1000;
+  const late = r.in - r.ss > S.grace * MIN ? Math.round((r.in - r.ss) / MIN) : 0;
+  const early = r.out && r.out < r.se - S.earlyGrace * MIN ? Math.round((r.se - r.out) / MIN) : 0;
+  const worked = Math.max(0, (end - r.in) / MIN - br / 60);
+  const extra = Math.max(0, Math.round(br - r.ba * 60));
+  if (r.xs) return { late: 0, early: 0, worked, br, extra, ot: r.out ? Math.round(worked) : 0, xs: true };
+  const ot = r.out && r.out - r.se >= S.otMin * MIN ? Math.round((r.out - r.se) / MIN) : 0;
+  return { late, early, worked, br, extra, ot };
+}
+const brOut = (r) => (r && r.breaks.length ? r.breaks.map((b) => fmtT(b.start)).join(' · ') : '—');
+const brBack = (r) => (r && r.breaks.length ? r.breaks.map((b) => (b.end ? fmtT(b.end) : '…')).join(' · ') : '—');
+const openRec = (eid) => st.records.find((r) => r.emp === eid && !r.out);
+function empState(e, { ignoreDup = false } = {}) {
+  const now = Date.now();
+  if (!e.active) return { reason: 'inactive' };
+  const last = st.lastScan[e.id];
+  if (!ignoreDup && last && now - last < st.settings.dupSec * 1000) return { reason: 'duplicate', last };
+  const o = openRec(e.id);
+  if (o) { const onB = o.breaks.some((b) => !b.end); return { rec: o, allowed: onB ? ['break_end', 'check_out'] : ['break_start', 'check_out'] }; }
+  const t = today(), ew = st.settings.earlyWindow * MIN;
+  const done = (k, sid) => st.records.some((r) => r.emp === e.id && r.date === k && r.shift === sid);
+  let completed = false;
+  if (isFlex(e)) {
+    // No fixed shift: take the shift whose start is closest to the arrival time
+    let best = null;
+    for (const x of st.shifts) for (const k of [addDk(t, -1), t, addDk(t, 1)]) {
+      const w = win(x, k);
+      if (now < w.s - ew || now >= w.e) continue;
+      if (done(k, x.id)) { completed = true; continue; }
+      const d = Math.abs(now - w.s);
+      if (!best || d < best.d) best = { d, inst: { k, ...w, sh: x } };
+    }
+    if (best) return { inst: best.inst, allowed: ['check_in'] };
+    return { reason: completed ? 'already_completed' : 'no_shift' };
+  }
+  const sh = shiftById(e.shift);
+  for (const k of [addDk(t, -1), t, addDk(t, 1)]) {
+    if (isOff(e, k)) continue;
+    const w = win(sh, k);
+    if (now >= w.s - ew && now < w.e) {
+      if (done(k, sh.id)) { completed = true; continue; }
+      return { inst: { k, ...w, sh }, allowed: ['check_in'] };
+    }
+  }
+  // Extra shift: the employee comes in during another shift (or comes back for a second shift)
+  if (st.settings.xsAllow !== false) {
+    for (const x of st.shifts) {
+      if (x.id === sh.id) continue;
+      for (const k of [addDk(t, -1), t, addDk(t, 1)]) {
+        const w = win(x, k);
+        if (now >= w.s - ew && now < w.e && !done(k, x.id)) return { inst: { k, ...w, sh: x, xs: true }, allowed: ['check_in'] };
+      }
+    }
+  }
+  return { reason: completed ? 'already_completed' : 'no_shift' };
+}
+function punch(e, action, method, note) {
+  const now = Date.now();
+  const s = empState(e, { ignoreDup: method === 'manual' });
+  if (!s.allowed || !s.allowed.includes(action)) throw new Error('ئەڤ کردارە نوکە نەگونجایە');
+  let r = s.rec;
+  if (action === 'check_in') {
+    r = { id: uid(), emp: e.id, shift: s.inst.sh.id, date: s.inst.k, ss: s.inst.s, se: s.inst.e, ba: s.inst.sh.brk, in: now, out: null, inM: method, outM: null, breaks: [], brReview: null, otReview: null, note: note || '' };
+    if (s.inst.xs) { r.xs = true; notify(`${e.name}: دەست ب شێفتەکا زێدە کر — ${s.inst.sh.name} (${fmtT(now)})`, 'info'); }
+    st.records.push(r);
+  } else if (action === 'break_start') {
+    r.breaks.push({ start: now, end: null, m: method });
+  } else if (action === 'break_end') {
+    const b = r.breaks.find((x) => !x.end); b.end = now;
+    const m = metrics(r);
+    if (m.extra > 0 && r.brReview !== 'approved') { r.brReview = 'pending'; notify(`${e.name}: پشوویا زێدە ${msTxt(m.extra)} خولەک — پێدڤی ب پێداچوونێ`); }
+  } else if (action === 'check_out') {
+    const b = r.breaks.find((x) => !x.end); if (b) b.end = now;
+    r.out = now; r.outM = method;
+    const m = metrics(r);
+    if (m.ot > 0) r.otReview = 'pending';
+    if (r.xs) notify(`${e.name}: شێفتا زێدە ب دووماهی هات — ${hm(m.worked)} دەمژمێر، ل بەندا پەسەندکرنێ`, 'info');
+    if (m.extra > 0 && !r.brReview) { r.brReview = 'pending'; notify(`${e.name}: پشوویا زێدە ${msTxt(m.extra)} خولەک`); }
+  }
+  if (method !== 'manual') st.lastScan[e.id] = now;
+  audit(`punch.${action}`, `${e.name} (${e.code}) — ${T.methods[method]}${r.xs ? ' — شێفتا زێدە: ' + shiftById(r.shift).name : ''}${note ? ' — ' + note : ''}`);
+  save();
+  return { r, m: metrics(r) };
+}
+function autoClose() {
+  const now = Date.now(); let n = 0;
+  for (const r of st.records) {
+    if (!r.out && now > r.se + st.settings.autoCloseH * HOUR) {
+      const b = r.breaks.find((x) => !x.end); if (b) b.end = r.se;
+      r.out = r.se; r.outM = 'auto'; r.autoClosed = true; n++;
+      const e = empById(r.emp); notify(`${e ? e.name : ''}: چوون نەهاتە تۆمارکرن — ب شێوەیەکێ ئۆتۆماتیکی هاتە گرتن (${r.date})`, 'warn', 'ac-' + r.id);
+    }
+  }
+  if (n) save();
+}
+function dayRows(k, { includeInactive = false } = {}) {
+  const now = Date.now(), out = [];
+  for (const e of st.employees) {
+    const recs = st.records.filter((r) => r.emp === e.id && r.date === k);
+    if (recs.length) {
+      for (const r of recs) {
+        const m = metrics(r), onB = !r.out && r.breaks.some((b) => !b.end);
+        out.push({ e, sh: shiftById(r.shift), k, r, m, xs: !!r.xs, status: !r.out ? (onB ? 'onbreak' : 'working') : (m.late ? 'late' : 'present') });
+      }
+      if (recs.some((r) => !r.xs)) continue;
+    }
+    if (!e.active && !includeInactive) continue;
+    if (e.hire && k < e.hire) continue;
+    const sh = empShift(e);
+    if (isOff(e, k)) { out.push({ e, sh, k, status: 'off' }); continue; }
+    if (isFlex(e)) { out.push({ e, sh, k, status: k >= today() ? 'upcoming' : 'absent' }); continue; }
+    const w = win(sh, k);
+    out.push({ e, sh, k, w, status: now < w.s + st.settings.grace * MIN ? 'upcoming' : 'absent' });
+  }
+  return out;
+}
+function rangeRows(from, to, filter = () => true) {
+  const res = []; const t = today();
+  for (let k = from; k <= to && k <= t; k = addDk(k, 1)) res.push(...dayRows(k).filter(filter));
+  return res;
+}
+function activeShift() {
+  const now = Date.now(), t = today();
+  for (const sh of st.shifts) for (const k of [addDk(t, -1), t]) { const w = win(sh, k); if (now >= w.s && now < w.e) return sh; }
+  return null;
+}
+
+/* ---------- demo seed ---------- */
+function seed() { seedFixed(); st.employees.forEach((e) => { e.shift = 'any'; }); }
+function seedFixed() {
+  const names = ['ئازاد حەسەن', 'شیلان ئەحمەد', 'ڕێبوار سەلیم', 'نەسرین عەلی', 'دلشاد محەمەد', 'ژیان ئیبراهیم', 'هەڤال یوسف', 'ڤیان خالد', 'بەرزان عومەر', 'سۆزان قادر', 'کاروان مەجید', 'نازدار ڕەشید'];
+  const depts = ['بەرهەمئینان', 'کوالیتی', 'کۆگە', 'ئاسایش', 'کارگێڕی'];
+  let s = 11; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const t = today(), start = addDk(t, -14);
+  names.forEach((n, i) => {
+    st.employees.push({ id: uid(), code: `EMP-${++st.seq}`, name: n, phone: `0750 ${100 + i * 37} ${1000 + i * 113}`, dept: depts[i % 5], title: 'کارمەند',
+      shift: ['m', 'e', 'n'][i % 3], offDays: [5 + (i % 2)], salary: 750000 + (i % 5) * 50000, hire: addDk(start, -60), active: true, fp: i < 11 ? [2] : [] });
+  });
+  const now = Date.now();
+  for (let k = start; k <= t; k = addDk(k, 1)) {
+    for (const e of st.employees) {
+      if (isOff(e, k)) continue;
+      const sh = shiftById(e.shift), w = win(sh, k);
+      if (w.s > now) continue;
+      const running = w.e > now;
+      if (rnd() < 0.08) continue; // absent
+      const late = rnd() < 0.2 ? Math.floor(rnd() * 35) + 11 : Math.floor(rnd() * 10) - 8;
+      const cin = w.s + late * MIN + Math.floor(rnd() * 59) * 1000;
+      if (cin > now) continue;
+      const r = { id: uid(), emp: e.id, shift: sh.id, date: k, ss: w.s, se: w.e, ba: sh.brk, in: cin, out: null, inM: 'demo', outM: null, breaks: [], brReview: null, otReview: null, note: '' };
+      const bs = w.s + (150 + Math.floor(rnd() * 120)) * MIN;
+      const blen = rnd() < 0.22 ? 31 * 60 + Math.floor(rnd() * 900) : 18 * 60 + Math.floor(rnd() * 700);
+      if (running) {
+        if (bs < now) r.breaks.push({ start: bs, end: bs + blen * 1000 < now ? bs + blen * 1000 : null, m: 'demo' });
+      } else {
+        r.breaks.push({ start: bs, end: bs + blen * 1000, m: 'demo' });
+        const outMin = rnd() < 0.15 ? Math.floor(rnd() * 60) + 15 : rnd() < 0.1 ? -Math.floor(rnd() * 40) - 6 : Math.floor(rnd() * 10);
+        r.out = w.e + outMin * MIN; r.outM = 'demo';
+      }
+      const m = metrics(r);
+      const recent = k >= addDk(t, -2);
+      if (m.extra > 0 && r.breaks.every((b) => b.end)) r.brReview = recent ? 'pending' : rnd() < 0.5 ? 'approved' : 'rejected';
+      if (m.ot > 0) r.otReview = recent ? 'pending' : 'approved';
+      st.records.push(r);
+    }
+  }
+  notify('داتایێن نمایشی هاتنە دروستکرن — هەمی تۆمار ب نیشانا «تاقیکرن» دیار دبن', 'info');
+  audit('demo.seed', 'داتایێن نمایشی (simulated)');
+}
+
+/* ---------- ui state ---------- */
+const ui = {
+  attDate: today(), attTab: 'live', repType: 'daily', repDate: today(), repMonth: monthNow(), repEmp: '', repShift: '',
+  salMonth: monthNow(), brFrom: addDk(today(), -6), enrollEmp: null, enrollFinger: 2, enrollStep: 0,
+  kiosk: { phase: 'idle', pick: '' }, sideOpen: false, notifOpen: false,
+};
+const route = () => (location.hash.replace(/^#\/?/, '') || 'dashboard').split('?')[0];
+
+/* ---------- small UI pieces ---------- */
+const badge = (cls, text) => `<span class="badge b-${cls}">${esc(text)}</span>`;
+const statusBadge = (s) => badge(s, T.status[s] || s);
+const reviewBadge = (s) => (s ? badge(s, T.review[s]) : '<span class="muted">—</span>');
+const demoBadge = () => badge('demo', 'تاقیکرن');
+const methodTxt = (m) => (m === 'demo' ? demoBadge() : m === 'fingerprint' ? badge('present', T.methods[m]) : m === 'pin' ? badge('pending', '🔢 ' + T.methods[m]) : m ? badge('gray', T.methods[m]) : '');
+const shiftDot = (sh) => `<span class="row" style="gap:6px"><span class="dot" style="background:${esc(sh.color)}"></span>${esc(sh.name)}</span>`;
+const ph = (title, sub, actions = '', ic = '') => `<div class="ph"><div class="row" style="gap:12px"><div class="logo" style="width:46px;height:46px;background:rgba(6,182,212,.12);color:var(--cyan);box-shadow:none">${icon(ic || FP, 22)}</div><div><h1>${title}</h1><p>${sub}</p></div></div><div class="row no-print">${actions}</div></div>`;
+function stat(label, val, color, ic, sub = '') {
+  return `<div class="card stat"><div><div class="lbl">${label}</div><div class="val">${val}</div>${sub ? `<div class="small muted">${sub}</div>` : ''}</div><div class="ico" style="background:linear-gradient(135deg,${color}cc,${color})">${icon(ic, 22)}</div></div>`;
+}
+function toast(msg, kind = '') {
+  const el = document.createElement('div'); el.className = 'toast ' + kind; el.textContent = msg;
+  $('#toasts').appendChild(el); setTimeout(() => el.remove(), 3500);
+}
+function openModal(html, wide = false) { const b = $('#modal-box'); b.className = 'box' + (wide ? ' wide' : ''); b.innerHTML = html; $('#modal').classList.add('on'); }
+function closeModal() { $('#modal').classList.remove('on'); $('#modal-box').innerHTML = ''; }
+const modalHead = (title) => `<div class="card-h"><h3>${title}</h3><button class="btn sm ghost no-print" data-act="closeModal">✕</button></div>`;
+
+/* ---------- developer credit ---------- */
+/* ---------- personal number (PIN) — only a salted hash is stored ---------- */
+const pinHash = (eid, pin) => sha256(`fap-pin:${eid}:${pin}`);
+const pinOk = (pin) => /^\d{4,8}$/.test(pin);
+const pinOwner = (pin, exceptId) => st.employees.find((e) => e.id !== exceptId && e.pinH && e.pinH === pinHash(e.id, pin));
+const pinOn = () => st.settings.pinAllow !== false && st.employees.some((e) => e.active && e.pinH);
+function pinRandom(exceptId) { for (let i = 0; i < 200; i++) { const p = String(1000 + Math.floor(Math.random() * 9000)); if (!pinOwner(p, exceptId)) return p; } return String(Date.now()).slice(-6); }
+const xsBadge = () => `<span class="xs-badge">⚡ شێفتا زێدە</span>`;
+const devTag = (style = '', big = false) => `<span class="dev-tag${big ? ' big' : ''}" title="aras developer" style="${style}"><i class="dt-ic">${icon('M16 18l6-6-6-6M8 6l-6 6 6 6', big ? 18 : 14, 2.4)}</i><span class="dt-tx"><b>${[...'aras'].map((c, i) => `<em style="--i:${i}">${c}</em>`).join('')}</b><span class="dt-dev">developer</span><span class="dt-caret"></span></span><span class="dt-sp"></span><span class="dt-sp"></span><span class="dt-sp"></span></span>`;
+
+/* ---------- layout ---------- */
+function layout(page, body) {
+  const unread = st.notifs.filter((n) => !n.read).length;
+  const nav = T.nav.map(([k, label, ic], i) => `<a href="#/${k}" class="${page === k ? 'on' : ''}" data-act="navClick"><i>${i + 1}.</i>${icon(ic, 18)}<span>${label}</span></a>`).join('');
+  const notifs = st.notifs.slice(0, 12).map((n) => `<div style="padding:10px 14px;border-top:1px solid var(--line);${n.read ? 'opacity:.6' : ''}"><div>${esc(n.text)}</div><div class="small muted num">${fmtDT(n.t)}</div></div>`).join('') || '<div class="empty">چ ئاگەهداری نینن</div>';
+  return `
+  <div class="shell">
+    <aside class="side ${ui.sideOpen ? 'open' : ''}">
+      <div class="brand"><div class="logo">${icon(FP, 24)}</div><div><b>Fingerprint <span style="color:#22d3ee;font-size:15px">Attendance</span> Pro</b><span>سیستەمێ ئامادەبوونا کارمەندان ب پەنجەمۆر</span></div></div>
+      <nav class="nav">${nav}
+        <a href="#/kiosk" class="kiosk-link">${icon('M2 3h20v14H2zM8 21h8M12 17v4', 18)}<span>شاشەیا پەنجەمۆری (کیۆسک)</span></a>
+      </nav>
+      <div class="side-foot nav"><a href="#" data-act="logout" class="out"><i>11.</i>${icon('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9', 18)}<span>چوونەدەر</span></a></div>
+    </aside>
+    <div class="main">
+      <header class="top no-print">
+        <button class="btn sm ghost menu-btn" data-act="toggleSide">☰</button>
+        <span class="clock num" data-clock>${fmtTS(Date.now())}</span>
+        ${devTag()}
+        ${CLOUD.on ? `<span data-sync class="sync-pill s-${CLOUD.state}" title="${esc(CLOUD.err)}">${syncTxt()}</span><button class="btn sm ghost sync-btn" data-act="syncNow" title="نووکرن">⟳</button>` : ''}
+        <span style="flex:1"></span>
+        <a class="btn sm" href="#/kiosk">${icon('M2 3h20v14H2zM8 21h8M12 17v4', 16)} کیۆسک</a>
+        <div style="position:relative">
+          <button class="btn sm ghost" data-act="toggleNotif" title="ئاگەهداری">${icon('M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0', 18)}${unread ? `<span class="badge b-absent num" style="padding:0 6px">${unread}</span>` : ''}</button>
+          ${ui.notifOpen ? `<div class="card" style="position:absolute;left:0;top:44px;width:340px;max-height:420px;overflow:auto;z-index:20"><div class="card-h"><h3>ئاگەهداری</h3><button class="btn sm" data-act="readAll">هەمی هاتنە خواندن</button></div>${notifs}</div>` : ''}
+        </div>
+        <button class="btn sm ghost" data-act="theme" title="ڕەنگ">${document.documentElement.classList.contains('light') ? icon('M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z', 18) : icon('M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10', 18)}</button>
+        <span class="badge b-working role-badge">👤 <span class="num">${esc(creds().user)}</span> · بەڕێوەبەرێ سەرەکی</span>
+      </header>
+      <main class="content">${body}</main>
+    </div>
+    <nav class="bnav no-print">${[['dashboard', 'سەرەکی'], ['attendance', 'هاتن و چوون'], ['employees', 'کارمەند'], ['reports', 'ڕاپۆرت']].map(([k, l]) => { const n = T.nav.find((x) => x[0] === k); return `<a href="#/${k}" class="${page === k ? 'on' : ''}">${icon(n[2], 22)}<span>${l}</span></a>`; }).join('')}
+      <a href="#" data-act="toggleSide" class="${['dashboard', 'attendance', 'employees', 'reports'].includes(page) ? '' : 'on'}">${icon('M4 6h16M4 12h16M4 18h16', 22)}<span>زێدەتر</span></a></nav>
+  </div>`;
+}
+
+/* ---------- pages ---------- */
+const P = {};
+
+P.dashboard = () => {
+  const t = today(), rows = dayRows(t), now = Date.now();
+  const open = st.records.filter((r) => !r.out);
+  const onBreak = open.filter((r) => r.breaks.some((b) => !b.end)).length;
+  const scheduled = rows.filter((r) => r.status !== 'off' && r.status !== 'upcoming');
+  const present = rows.filter((r) => r.r);
+  const late = rows.filter((r) => r.r && r.m.late > 0).length;
+  const absent = rows.filter((r) => r.status === 'absent').length;
+  const workedToday = present.reduce((a, r) => a + r.m.worked, 0);
+  const active = activeShift();
+  const pendingBr = st.records.filter((r) => r.brReview === 'pending').length;
+  const pendingOt = st.records.filter((r) => r.otReview === 'pending').length;
+  // 7-day chart
+  const days = []; for (let i = 6; i >= 0; i--) { const k = addDk(t, -i); const rs = dayRows(k); days.push({ k, present: rs.filter((r) => r.r && !r.m.late).length, late: rs.filter((r) => r.r && r.m.late).length, absent: rs.filter((r) => r.status === 'absent').length }); }
+  const maxV = Math.max(4, ...days.map((d) => d.present + d.late + d.absent));
+  const top = Math.ceil(maxV / 4) * 4, W = 640, H = 230, pl = 34, pb = 26, cw = (W - pl - 10) / 7, bw = Math.min(46, cw * 0.55);
+  const y = (v) => H - pb - (v / top) * (H - pb - 24);
+  let svg = '';
+  for (let g = 0; g <= 4; g++) { const v = (top / 4) * g; svg += `<line x1="${pl}" x2="${W - 6}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity=".12"/><text x="${pl - 8}" y="${y(v) + 4}" font-size="11" text-anchor="end" fill="currentColor" opacity=".6">${v}</text>`; }
+  days.forEach((d, i) => {
+    const x = pl + cw * i + (cw - bw) / 2; let base = 0;
+    [['present', 'var(--c-present)'], ['late', 'var(--c-late)'], ['absent', 'var(--c-absent)']].forEach(([key, col]) => {
+      const v = d[key]; if (!v) return;
+      const y1 = y(base + v), y0 = y(base), h = Math.max(0, y0 - y1 - 2);
+      svg += `<rect x="${x}" y="${y1}" width="${bw}" height="${h}" rx="3" fill="${col}"><title>${d.k} — ${T.status[key]}: ${v}</title></rect>`;
+      base += v;
+    });
+    const tot = d.present + d.late + d.absent;
+    if (tot) svg += `<text x="${x + bw / 2}" y="${y(tot) - 6}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".75">${tot}</text>`;
+    svg += `<text x="${x + bw / 2}" y="${H - 8}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">${d.k.slice(5)}</text>`;
+  });
+  const chart = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="color:var(--text);direction:ltr" role="img" aria-label="ئامادەبوونا ٧ ڕۆژان">${svg}</svg>
+    <div class="legend"><span><i style="background:var(--c-present)"></i>ئامادە</span><span><i style="background:var(--c-late)"></i>دەرەنگ</span><span><i style="background:var(--c-absent)"></i>نەئامادە</span></div>`;
+  const perShift = st.shifts.map((sh) => {
+    const rs = rows.filter((r) => r.sh.id === sh.id && r.status !== 'off');
+    const p = rs.filter((r) => r.r).length, l = rs.filter((r) => r.r && r.m.late).length, a = rs.filter((r) => r.status === 'absent').length;
+    const pct = rs.length ? Math.round((p / rs.length) * 100) : 0;
+    const isAct = active && active.id === sh.id;
+    return `<div style="padding:12px;border:1px solid ${isAct ? 'rgba(6,182,212,.5)' : 'var(--line)'};border-radius:14px;margin-bottom:10px;${isAct ? 'background:rgba(6,182,212,.06)' : ''}">
+      <div class="row" style="justify-content:space-between"><b>${shiftDot(sh)}</b><span class="num muted small">${sh.start}–${shiftEnd(sh)}</span></div>
+      <div class="bar" style="margin:8px 0"><div style="width:${pct}%;background:${sh.color}"></div></div>
+      <div class="small muted">ئامادە: ${num(p + '/' + rs.length)} · دەرەنگ: ${num(l)} · نەئامادە: ${num(a)}</div></div>`;
+  }).join('');
+  const recent = st.audit.filter((a) => a.action.startsWith('punch.')).slice(0, 8).map((a) => `<tr><td class="num">${fmtT(a.t)}</td><td>${esc(T.actions[a.action.slice(6)] || a.action)}</td><td>${esc(a.detail)}</td></tr>`).join('');
+  return ph('داشبۆرد', `ئامارێن ڕاستەوخۆ — ${num(t)}`, active ? `<span class="badge b-working" style="padding:6px 14px">شێفتێ چالاک: ${esc(active.name)} <span class="num">${active.start}–${shiftEnd(active)}</span></span>` : '<span class="badge b-gray">نوکە چ شێفت نینە</span>', T.nav[0][2]) +
+    `<div class="grid g4" style="margin-bottom:16px">
+      ${stat('سەرجەمێ کارمەندان', num(st.employees.filter((e) => e.active).length), '#0891b2', T.nav[1][2])}
+      ${stat('نوکە ل سەر کاری', num(open.length - onBreak), '#059669', 'M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16', 'کارمەندێن هاتین و نەچووین')}
+      ${stat('نوکە ل پشوویێ', num(onBreak), '#d97706', T.nav[5][2])}
+      ${stat('نەئامادە ئەڤرۆ', num(absent), '#e11d48', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M17 8l5 5M22 8l-5 5')}
+      ${stat('دەرەنگ هاتین ئەڤرۆ', num(late), '#d97706', 'M12 22a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 9v4l2 2M5 3 2 6M22 6l-3-3')}
+      ${stat('ئامادەبوونا ئەڤرۆ', num(present.length + '/' + scheduled.length), '#059669', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M16 11l2 2 4-4', scheduled.length ? num(Math.round((present.length / scheduled.length) * 100) + '%') : '')}
+      ${stat('دەمژمێرێن کاری ئەڤرۆ', num(hm(workedToday)), '#7c3aed', 'M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2')}
+      ${stat('شێفتێ چالاک', `<span style="font-size:20px">${active ? esc(active.name) : '—'}</span>`, '#0e7490', T.nav[4][2], active ? num(active.start + '–' + shiftEnd(active)) : '')}
+    </div>
+    ${pendingBr + pendingOt ? `<div class="alert warn">⚠ <b class="num">${pendingBr}</b> پشوویا زێدە و <b class="num">${pendingOt}</b> کاری زێدە ل بەندا پێداچوونا بەڕێوەبەری نە. <a class="btn sm" href="#/breaks">پێداچوون</a></div>` : ''}
+    <div class="grid g-dash">
+      <div class="card"><div class="card-h"><h3>ئامادەبوونا ٧ ڕۆژێن دووماهیێ</h3></div><div class="card-b">${chart}</div></div>
+      <div class="card"><div class="card-h"><h3>شێفتێن ئەڤرۆ</h3></div><div class="card-b">${perShift}</div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><div class="card-h"><h3>دووماهیک چالاکی</h3></div>${recent ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>دەم</th><th>کردار</th><th>کارمەند</th></tr></thead><tbody>${recent}</tbody></table></div>` : '<div class="empty">هێشتا چ تۆمار نینن — ژ کیۆسکێ پەنجەمۆرەکێ تاقی بکە</div>'}</div>`;
+};
+
+P.employees = () => {
+  const rows = st.employees.map((e) => {
+    const sh = empShift(e);
+    return `<tr data-row data-text="${esc((e.name + ' ' + e.code + ' ' + e.dept + ' ' + e.phone).toLowerCase())}" data-shift="${e.shift}" data-status="${e.active ? 'a' : 'i'}">
+      <td class="num muted">${esc(e.code)}</td>
+      <td><div class="row" style="gap:8px"><span class="avatar">${esc(e.name[0])}</span><b>${esc(e.name)}</b></div></td>
+      <td>${esc(e.dept)}</td><td class="muted">${esc(e.title)}</td><td>${shiftDot(sh)}</td>
+      <td>${fpOf(e).length ? badge('present', '✓ ' + fpOf(e).length) : badge('late', 'تۆمار نەکری')} ${e.pinH ? badge('gray', '🔢 PIN') : ''}</td>
+      <td>${e.active ? badge('present', 'چالاک') : badge('gray', 'نەچالاک')}</td>
+      <td class="no-print"><div class="row" style="gap:4px">
+        <button class="btn sm" data-act="empView" data-id="${e.id}">دیتن</button>
+        <button class="btn sm" data-act="empEdit" data-id="${e.id}">دەستکاری</button>
+        <button class="btn sm" data-act="empToggle" data-id="${e.id}">${e.active ? 'نەچالاککرن' : 'چالاککرن'}</button>
+        <button class="btn sm d" data-act="empDelete" data-id="${e.id}">ژێبرن</button></div></td></tr>`;
+  }).join('');
+  return ph('کارمەندان', `${num(st.employees.length)} کارمەند`, `<button class="btn p" data-act="empNew">+ کارمەندێ نوی</button>`, T.nav[1][2]) +
+    `<div class="card"><div class="card-b row no-print">
+      <input class="input" style="flex:1;min-width:200px" placeholder="لێگەڕیان ب ناڤ، ژمارە، بەش یان تەلەفۆن..." data-inp="empFilter" id="empQ">
+      <select class="input" style="width:170px" data-chg="empFilter" id="empS"><option value="">هەمی شێفت</option><option value="any">گۆهۆڕبار</option>${st.shifts.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select>
+      <select class="input" style="width:140px" data-chg="empFilter" id="empA"><option value="">هەمی</option><option value="a">چالاک</option><option value="i">نەچالاک</option></select>
+    </div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>ژمارە</th><th>ناڤ</th><th>بەش</th><th>کار</th><th>شێفت</th><th>پەنجەمۆر</th><th>دۆخ</th><th class="no-print"></th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${st.employees.length ? '' : '<div class="empty">چ کارمەند نینن</div>'}</div>`;
+};
+function empForm(e) {
+  e = e || { name: '', code: `EMP-${st.seq + 1}`, phone: '', dept: '', title: '', shift: 'any', offDays: [5], salary: 0, hire: today() };
+  const wd = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<option value="${i}" ${(e.offDays[0] || 0) === i ? 'selected' : ''}>${i ? T.weekdays[i] : '— نینە —'}</option>`).join('');
+  return modalHead(e.id ? 'دەستکاریا کارمەندی' : 'کارمەندێ نوی') + `<form class="card-b grid g2" data-form="empSave" data-id="${e.id || ''}">
+    <label class="f"><span>ناڤێ تەمام *</span><input class="input" name="name" required minlength="2" value="${esc(e.name)}"></label>
+    <label class="f"><span>ژمارا کارمەندی *</span><input class="input num" style="display:block" name="code" required value="${esc(e.code)}"></label>
+    <label class="f"><span>ژمارا تەلەفۆنێ</span><input class="input" name="phone" value="${esc(e.phone)}"></label>
+    <label class="f"><span>بەش</span><input class="input" name="dept" value="${esc(e.dept)}"></label>
+    <label class="f"><span>ناڤێ کاری</span><input class="input" name="title" value="${esc(e.title)}"></label>
+    <label class="f"><span>ڕۆژا دەستپێکرنا کاری</span><input class="input" type="date" name="hire" value="${esc(e.hire)}"></label>
+    <label class="f"><span>شێفت</span><select class="input" name="shift">${shiftOpts(e.shift)}</select></label>
+    <label class="f"><span>ڕۆژا بێهنڤەدانێ یا حەفتیانە</span><select class="input" name="off">${wd}</select></label>
+    <label class="f"><span>مووچێ هەیڤانە (${esc(st.settings.currency)})</span><input class="input" type="number" min="0" step="1000" name="salary" value="${e.salary}"></label>
+    <div class="f" style="grid-column:1/-1"><span>🔢 ژمارا تایبەت (PIN) — ئەگەر پەنجەمۆر کار نەکر، کارمەند ڤێ ژمارێ ل کیۆسکێ دنڤیسیت</span>
+      <div class="row" style="flex-wrap:nowrap"><input class="input num" name="pin" id="empPin" inputmode="numeric" autocomplete="off" pattern="[0-9]{4,8}" maxlength="8" style="direction:ltr;text-align:center;letter-spacing:4px;font-weight:700" placeholder="${e.pinH ? '•••• هاتیە دانان — بۆ گوهۆڕینێ ژمارەکا نوی بنڤیسە' : '٤ تا ٨ ژمارە'}">
+      <button type="button" class="btn" data-act="pinGen" data-id="${e.id || ''}" style="white-space:nowrap">🎲 ژمارەکا نوی</button>
+      ${e.pinH ? `<label class="row small" style="gap:4px;white-space:nowrap"><input type="checkbox" name="pinDel"> ژێبرن</label>` : ''}</div>
+      <small class="muted">ژمارە ب شێوەیەکێ هاشکری دهێتە پاشەکەفتکرن و پاشی ناهێتە نیشاندان — بدە کارمەندی و ل جهەکێ ئێمن بپارێزە.</small></div>
+    <div style="grid-column:1/-1" class="row"><button class="btn p">پاشەکەفتکرن</button><button type="button" class="btn" data-act="closeModal">هەلوەشاندن</button></div></form>`;
+}
+function empDetail(e) {
+  const from = addDk(today(), -29);
+  const rows = rangeRows(from, today(), (r) => r.e.id === e.id).reverse();
+  const recs = rows.filter((r) => r.r);
+  const sum = (f) => recs.reduce((a, r) => a + f(r.m), 0);
+  return modalHead(esc(e.name) + ` <span class="num muted small">${esc(e.code)}</span>`) + `<div class="card-b">
+    <div class="grid g4" style="margin-bottom:14px">
+      <div class="card stat"><div><div class="lbl">ڕۆژێن ئامادە</div><div class="val">${num(recs.length)}</div></div></div>
+      <div class="card stat"><div><div class="lbl">نەئامادە</div><div class="val">${num(rows.filter((r) => r.status === 'absent').length)}</div></div></div>
+      <div class="card stat"><div><div class="lbl">دەرەنگی (خولەک)</div><div class="val">${num(sum((m) => m.late))}</div></div></div>
+      <div class="card stat"><div><div class="lbl">دەمژمێرێن کاری</div><div class="val">${num(hm(sum((m) => m.worked)))}</div></div></div>
+    </div>
+    <div class="small muted" style="margin-bottom:8px">تەلەفۆن: ${num(e.phone || '—')} · بەش: ${esc(e.dept || '—')} · شێفت: ${esc(empShift(e).name)} · بێهنڤەدان: ${esc((e.offDays || []).map((d) => T.weekdays[d]).join('، ') || '—')} · پەنجەمۆر: ${fpOf(e).map((f) => esc(T.fingers[f])).join('، ') || 'نینە'}</div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>ڕێکەفت</th><th>شێفت</th><th>هاتنا کاری</th><th>چوونا پشوویێ</th><th>هاتنا ژ پشوویێ</th><th>چوونا مالێ</th><th>دەرەنگی</th><th>کار</th><th>پشوو</th><th>دۆخ</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr><td class="num">${r.k}</td><td>${esc(r.sh.name)}</td><td class="num">${r.r ? fmtT(r.r.in) : '—'}</td><td class="num">${brOut(r.r)}</td><td class="num">${brBack(r.r)}</td><td class="num">${r.r ? fmtT(r.r.out) : '—'}</td><td class="num">${r.r ? r.m.late : 0}</td><td class="num">${r.r ? hm(r.m.worked) : '—'}</td><td class="num">${r.r ? msTxt(r.m.br) : '—'}</td><td>${statusBadge(r.status)}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+}
+
+P.enroll = () => {
+  const e = ui.enrollEmp && empById(ui.enrollEmp), real = isReal();
+  const list = st.employees.filter((x) => x.active).map((x) => `<button class="row" data-act="enrollPick" data-id="${x.id}" style="width:100%;border:0;border-bottom:1px solid var(--line);background:${ui.enrollEmp === x.id ? 'rgba(6,182,212,.1)' : 'transparent'};padding:10px 14px;cursor:pointer;text-align:start;gap:10px">
+      <span class="avatar">${esc(x.name[0])}</span><span style="flex:1"><b>${esc(x.name)}</b><br><span class="small muted num">${esc(x.code)}</span></span>${fpOf(x).length ? badge('present', '✓ ' + fpOf(x).length) : badge('late', 'نینە')}</button>`).join('');
+  let panel = `<div class="empty">${icon(FP, 48, 1.5)}<p>ژ لیستێ کارمەندەکی هەلبژێرە</p></div>`;
+  if (e) {
+    const steps = [1, 2, 3].map((i) => `<div class="${ui.enrollStep >= i ? 'done' : ui.enrollStep === i - 1 && ui.enrolling ? 'cur' : ''}">${ui.enrollStep >= i ? '✓' : i}</div>`).join('');
+    panel = `<div class="card-h"><h3>${esc(e.name)} <span class="num small muted">${esc(e.code)}</span></h3>${fpOf(e).length ? `<button class="btn sm d" data-act="fpClear" data-id="${e.id}">ژێبرنا پەنجەمۆران</button>` : ''}</div>
+      <div class="card-b"><p class="small muted">پەنجەمۆرێن تۆمارکری: ${fpOf(e).map((f) => esc(T.fingers[f])).join('، ') || 'نینە'}</p>
+      <label class="f"><span>تبلەکێ هەلبژێرە</span></label>
+      <div class="fingers">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((f) => `<button data-act="fingerPick" data-f="${f}" class="${ui.enrollFinger === f ? 'on' : ''}">${T.fingers[f].replace('تبلا ', '')}</button>`).join('')}</div>
+      <div class="steps">${steps}</div>
+      <p style="text-align:center" class="muted" id="enrollMsg">${ui.enrolling ? `نموونەیا ${num(ui.enrollStep + 1)} ژ ${num(3)} — تبلێ دانە سەر ئامێری...` : ui.enrollStep === 3 ? `✓ پەنجەمۆر ب سەرکەفتی هاتە تۆمارکرن${real ? '' : ' (نمایش)'}` : 'سێ جاران تبلێ دانە سەر ئامێری بۆ ب دەستڤەئینانا نموونەیێن باش.'}</p>
+      ${ui.enrollMsg ? `<p style="text-align:center;font-weight:700;color:${ui.enrollMsg[0] === '✗' ? 'var(--c-absent,#e11d48)' : 'var(--amber,#d97706)'}" id="enrollNote">${esc(ui.enrollMsg)}</p>` : ''}
+      <div style="text-align:center">${real && !hasKey() ? unlockForm() : `<button class="btn p" style="height:48px;padding:0 28px" data-act="enrollStart" ${ui.enrolling ? 'disabled' : ''}>${icon(FP, 20)} ${real ? `دەستپێکرنا تۆمارکرنێ (${devName()})` : 'دەستپێکرنا تۆمارکرنێ (نمایش)'}</button>`}</div></div>`;
+  }
+  return ph('تۆمارکرنا پەنجەمۆر', 'تۆمارکرنا پەنجەمۆرا کارمەندان', '', FP) +
+    (real ? `<div class="alert info">🔐 <div><b>ئامێرێ ڕاستەقینە: ${devName()}</b><div class="small">سێ نموونە دهێنە وەرگرتن و دڤێت ب ئێک و دوو بگونجن. تنێ «تێمپلەیت» ب شێوەیەکێ ئینکریپتکری (AES-256-GCM) دهێتە پاشەکەفتکرن — چ وێنەیێن پەنجەمۆرێ ناهێنە پاشەکەفتکرن. ئامێر ل <a href="#/devices">ئامێرێن پەنجەمۆر</a> ڕێکبخە.</div></div></div>`
+      : `<div class="alert info">⚠ <div><b>${T.demo}</b><div class="small">بۆ بکارئینانا ئامێرێ ڕاستەقینە (Futronic یان SecuGen)، ل پەڕێ <a href="#/devices">ئامێرێن پەنجەمۆر</a> جۆرێ ئامێری هەلبژێرە. ل ڤێرە چ وێنە یان داتایێن بایۆمەتری ناهێنە پاشەکەفتکرن.</div></div></div>`) +
+    `
+    <div class="grid" style="grid-template-columns:1fr 340px;align-items:start"><div class="card">${panel}</div><div class="card" style="max-height:600px;overflow:auto"><div class="card-h"><h3>کارمەندەکی هەلبژێرە</h3></div>${list}</div></div>`;
+};
+
+P.attendance = () => {
+  const open = st.records.filter((r) => !r.out);
+  const live = open.map((r) => {
+    const e = empById(r.emp), b = r.breaks.find((x) => !x.end), m = metrics(r);
+    const allow = r.ba * 60, pct = Math.min(100, (m.br / Math.max(1, allow)) * 100);
+    return `<div class="card" style="padding:14px;${b ? 'border-color:rgba(245,158,11,.45)' : ''}"><div class="row" style="justify-content:space-between"><div class="row"><span class="avatar">${esc(e.name[0])}</span><div><b>${esc(e.name)}</b><div class="small muted">${esc(shiftById(r.shift).name)} ${r.xs ? xsBadge() : ''}</div></div></div>${b ? statusBadge('onbreak') : statusBadge('working')}</div>
+      <div class="grid g2" style="gap:6px;margin-top:10px;font-size:12.5px">
+        <div>🟢 هاتنا کاری: <b class="num">${fmtT(r.in)}</b> ${m.late ? badge('late', 'دەرەنگ ' + m.late + ' خ') : ''}</div>
+        <div>☕ چوونا پشوویێ: <b class="num">${brOut(r)}</b></div>
+        <div>↩ هاتنا ژ پشوویێ: <b class="num">${brBack(r)}</b></div>
+        <div>🏠 چوونا مالێ: <b class="num">—</b></div></div>
+      <div style="margin-top:10px"><div class="row small" style="justify-content:space-between"><span>پشوو: <b class="num" ${b ? `data-since="${b.start}" data-base="${Math.round(m.br - (Date.now() - b.start) / 1000)}" data-allow="${allow}"` : ''}>${msTxt(m.br)}</b> / <span class="num">${r.ba}:00</span></span>
+        ${b ? `<span class="muted">دڤێت ڤەگەڕیت: <b class="num">${fmtT(b.start + Math.max(0, allow - (m.br - (Date.now() - b.start) / 1000)) * 1000)}</b></span>` : ''}</div>
+        <div class="bar" style="margin-top:4px"><div style="width:${pct}%;background:${m.extra ? 'var(--c-absent)' : b ? 'var(--c-late)' : 'var(--c-present)'}"></div></div></div></div>`;
+  }).join('');
+  const rows = dayRows(ui.attDate);
+  const tbl = rows.filter((r) => r.status !== 'off').map((r) => `<tr><td class="num muted">${esc(r.e.code)}</td><td><b>${esc(r.e.name)}</b></td><td>${shiftDot(r.sh)}${r.xs ? ' ' + xsBadge() : ''}</td>
+    <td class="num">${r.r ? fmtT(r.r.in) : '—'}</td><td class="num">${brOut(r.r)}</td><td class="num">${brBack(r.r)}</td><td class="num">${r.r ? fmtT(r.r.out) : '—'}</td><td class="num">${r.r ? r.m.late : '—'}</td><td class="num">${r.r ? r.m.early : '—'}</td>
+    <td class="num">${r.r ? hm(r.m.worked) : '—'}</td><td class="num">${r.r ? msTxt(r.m.br) : '—'}</td><td class="num">${r.r && r.m.extra ? msTxt(r.m.extra) : '—'}</td><td class="num">${r.r && r.m.ot ? hm(r.m.ot) : '—'}</td>
+    <td>${statusBadge(r.status)} ${r.r && r.r.autoClosed ? badge('pending', 'ئۆتۆماتیکی هاتە گرتن') : ''} ${r.r && (r.r.inM === 'demo') ? demoBadge() : ''}${r.r && (r.r.inM === 'manual' || r.r.outM === 'manual') ? badge('gray', 'دەستی') : ''}${r.r && (r.r.inM === 'pin' || r.r.outM === 'pin' || r.r.breaks.some((b) => b.m === 'pin')) ? badge('pending', '🔢 ب ژمارێ') : ''}</td>
+    <td class="no-print">${r.r ? `<button class="btn sm" data-act="recEdit" data-id="${r.r.id}">دەستکاری</button>` : ''}</td></tr>`).join('');
+  return ph('هاتن و چوون', 'هاتن، چوون و پشوویا کارمەندان ب شێوەیەکێ ڕاستەوخۆ', `<button class="btn" data-act="manualPunch">✋ تۆمارکرنا دەستی</button>`, T.nav[3][2]) +
+    `<div class="tabs no-print" style="margin-bottom:14px"><button class="${ui.attTab === 'live' ? 'on' : ''}" data-act="attTab" data-t="live">نوکە ل سەر کاری (${open.length})</button><button class="${ui.attTab === 'rec' ? 'on' : ''}" data-act="attTab" data-t="rec">تۆمار</button></div>` +
+    (ui.attTab === 'live'
+      ? (live ? `<div class="grid g3">${live}</div>` : '<div class="card empty">نوکە چ کارمەند ل سەر کاری نینە</div>')
+      : `<div class="card"><div class="card-b row no-print"><label class="f"><span>ڕێکەفت</span><input type="date" class="input" data-chg="attDate" value="${ui.attDate}" max="${today()}"></label></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>ژمارە</th><th>ناڤ</th><th>شێفت</th><th>هاتنا کاری</th><th>چوونا پشوویێ</th><th>هاتنا ژ پشوویێ</th><th>چوونا مالێ</th><th>دەرەنگی (خ)</th><th>زوو چوون (خ)</th><th>کار</th><th>پشوو</th><th>پشوویا زێدە</th><th>کاری زێدە</th><th>دۆخ</th><th class="no-print"></th></tr></thead><tbody>${tbl}</tbody></table></div></div>`);
+};
+
+P.shifts = () => {
+  const cards = st.shifts.map((sh) => `<form class="card" data-form="shiftSave" data-id="${sh.id}"><div class="card-h"><h3>${shiftDot(sh)}</h3><span class="num muted">${sh.start}–${shiftEnd(sh)}${shiftEnd(sh) <= sh.start ? ' (+1)' : ''}</span></div>
+    <div class="card-b grid g2"><label class="f" style="grid-column:1/-1"><span>ناڤ</span><input class="input" name="name" value="${esc(sh.name)}" required></label>
+    <label class="f"><span>دەستپێک</span><input class="input" type="time" name="start" value="${sh.start}" required></label>
+    <label class="f"><span>ماوە (دەمژمێر)</span><input class="input" type="number" name="hours" min="1" max="16" value="${sh.hours}" required></label>
+    <label class="f"><span>پشوو (خولەک)</span><input class="input" type="number" name="brk" min="0" max="120" value="${sh.brk}" required></label>
+    <label class="f"><span>ڕەنگ</span><input class="input" type="color" name="color" value="${sh.color}" style="padding:4px"></label>
+    <div style="grid-column:1/-1"><button class="btn p sm">پاشەکەفتکرن</button></div></div></form>`).join('');
+  // 24h timeline
+  const tl = st.shifts.map((sh) => { const [h, m] = sh.start.split(':').map(Number); const s = (h * 60 + m) / 1440 * 100, w = sh.hours * 60 / 1440 * 100;
+    const parts = s + w > 100 ? [[s, 100 - s], [0, s + w - 100]] : [[s, w]];
+    return `<div class="row" style="margin-bottom:8px;flex-wrap:nowrap"><div style="width:120px" class="small">${esc(sh.name)}</div><div style="flex:1;height:22px;background:var(--soft);border-radius:8px;position:relative;direction:ltr">${parts.map(([a, b]) => `<div style="position:absolute;left:${a}%;width:${b}%;top:0;bottom:0;background:${sh.color};border-radius:6px;opacity:.85"></div>`).join('')}</div></div>`; }).join('');
+  const roster = st.employees.filter((e) => e.active).map((e) => `<tr><td class="num muted">${esc(e.code)}</td><td>${esc(e.name)}</td>
+    <td><select class="input" style="height:34px;width:200px" data-chg="rosterShift" data-id="${e.id}">${shiftOpts(e.shift)}</select></td>
+    <td><select class="input" style="height:34px;width:150px" data-chg="rosterOff" data-id="${e.id}">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<option value="${i}" ${(e.offDays[0] || 0) === i ? 'selected' : ''}>${i ? T.weekdays[i] : '— نینە —'}</option>`).join('')}</select></td></tr>`).join('');
+  return ph('شێفتێن کار', 'ڕێکخستنا شێفتان و دابەشکرنا کارمەندان', '', T.nav[4][2]) +
+    `<div class="card" style="margin-bottom:16px"><div class="card-h"><h3>خشتەیا ٢٤ دەمژمێران</h3></div><div class="card-b">${tl}<div class="row small muted num" style="justify-content:space-between;direction:ltr;padding-inline-start:130px"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div></div></div>
+    <div class="grid g3" style="margin-bottom:16px">${cards}</div>
+    <div class="alert info small" style="margin-bottom:10px">🔄 <div><b>شێفتا گۆهۆڕبار:</b> کارمەندێن «گۆهۆڕبار» شێفتەکا جێگیر نینە — هەر ڕۆژ ل دویڤ دەمێ هاتنا وان شێفت ب خۆ دهێتە دەستنیشانکرن (نزیکترین دەستپێک). نموونە: هاتن ل <span class="num">07:50</span> ⬅️ شێفتێ سپێدێ (<span class="num">08:00</span>)؛ هاتن ل <span class="num">08:20</span> ⬅️ شێفتێ سپێدێ + <span class="num">20</span> خولەک دەرەنگی.</div></div>
+    <div class="alert cy small">ℹ شێفتێ شەڤێ ل ڕۆژا دەستپێکرنا خۆ دهێتە هژمارتن (00:00–08:00). گوهۆڕینا دەمێ شێفتی کار ل تۆمارێن بەری نوکە ناکەت.</div>
+    <div class="card"><div class="card-h"><h3>دابەشکرنا کارمەندان ل سەر شێفتان</h3></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>ژمارە</th><th>ناڤ</th><th>شێفت</th><th>ڕۆژا بێهنڤەدانێ</th></tr></thead><tbody>${roster}</tbody></table></div></div>`;
+};
+
+P.breaks = () => {
+  const recs = st.records.filter((r) => r.date >= ui.brFrom && r.breaks.length).sort((a, b) => b.in - a.in);
+  const pending = st.records.filter((r) => r.brReview === 'pending' || r.otReview === 'pending').sort((a, b) => b.in - a.in);
+  const pRows = pending.map((r) => { const e = empById(r.emp), m = metrics(r); return `<tr><td class="num">${r.date}</td><td><b>${esc(e ? e.name : '?')}</b></td>
+    <td>${r.brReview === 'pending' ? `پشوویا زێدە: <b class="num" style="color:var(--c-late)">${msTxt(m.extra)}</b>` : ''}${r.brReview === 'pending' && r.otReview === 'pending' ? '<br>' : ''}${r.otReview === 'pending' ? `کاری زێدە: <b class="num">${hm(m.ot)}</b>` : ''}</td>
+    <td class="no-print"><div class="row" style="gap:4px">${r.brReview === 'pending' ? `<button class="btn sm s" data-act="review" data-id="${r.id}" data-k="brReview" data-v="approved">پەسەندکرنا پشوویێ</button><button class="btn sm d" data-act="review" data-id="${r.id}" data-k="brReview" data-v="rejected">ڕەتکرن</button>` : ''}
+    ${r.otReview === 'pending' ? `<button class="btn sm s" data-act="review" data-id="${r.id}" data-k="otReview" data-v="approved">پەسەندکرنا کاری زێدە</button><button class="btn sm d" data-act="review" data-id="${r.id}" data-k="otReview" data-v="rejected">ڕەتکرن</button>` : ''}</div></td></tr>`; }).join('');
+  const all = recs.flatMap((r) => { const e = empById(r.emp), m = metrics(r); return r.breaks.map((b, i) => `<tr><td class="num">${r.date}</td><td>${esc(e ? e.name : '?')}</td><td>${esc(shiftById(r.shift).name)}</td><td class="num">${fmtTS(b.start)}</td><td class="num">${b.end ? fmtTS(b.end) : '—'}</td><td class="num">${msTxt(((b.end || Date.now()) - b.start) / 1000)}</td>
+    <td class="num">${i === r.breaks.length - 1 ? `${msTxt(m.br)} / ${r.ba}:00` : ''}</td><td class="num" style="${m.extra ? 'color:var(--c-late);font-weight:700' : ''}">${i === r.breaks.length - 1 ? (m.extra ? '+' + msTxt(m.extra) : '0:00') : ''}</td><td>${i === r.breaks.length - 1 ? reviewBadge(r.brReview) : ''} ${!b.end ? statusBadge('onbreak') : ''}</td></tr>`); }).join('');
+  return ph('پشوویا کارمەندان', `${num(30)} خولەک پشوو بۆ هەر شێفتەکێ — دەمێ زێدە ب دەستێ بەڕێوەبەری دهێتە پەسەندکرن`, '', T.nav[5][2]) +
+    `<div class="card" style="margin-bottom:16px"><div class="card-h"><h3>ل بەندا پێداچوونێ <span class="badge b-pending num">${pending.length}</span></h3><span class="small muted">پشوویا زێدە و کاری زێدە ب شێوەیەکێ ئۆتۆماتیکی ناهێنە پەسەندکرن</span></div>
+      ${pRows ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>ڕێکەفت</th><th>کارمەند</th><th>وردەکاری</th><th class="no-print"></th></tr></thead><tbody>${pRows}</tbody></table></div>` : '<div class="empty">✓ چ تشت ل بەندا پێداچوونێ نینە</div>'}</div>
+    <div class="card"><div class="card-h"><h3>هەمی پشوو</h3><label class="row small no-print">ژ ڕێکەفتا <input type="date" class="input" style="width:170px;height:34px" data-chg="brFrom" value="${ui.brFrom}"></label></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>ڕێکەفت</th><th>کارمەند</th><th>شێفت</th><th>چوونا پشوویێ</th><th>هاتنا ژ پشوویێ</th><th>ماوە</th><th>سەرجەم / ڕێپێدای</th><th>زێدە</th><th>دۆخ</th></tr></thead><tbody>${all}</tbody></table></div>${all ? '' : '<div class="empty">چ پشوو نینن</div>'}</div>`;
+};
+
+/* ---------- reports ---------- */
+const REPORTS = { daily: 'ڕۆژانە', weekly: 'حەفتیانە', monthly: 'هەیڤانە', employee: 'کارمەند', shift: 'شێفت', breaks: 'دەمێ پشوویێ', late: 'دەرەنگ هاتن', absence: 'نەئامادەبوون', overtime: 'کاری زێدە' };
+function buildReport() {
+  const type = ui.repType, M = ui.repMonth, mFrom = M + '-01', mTo = M + '-' + pad(daysInMonth(M));
+  const dayCols = [['k', 'ڕێکەفت'], ['code', 'ژمارە'], ['name', 'ناڤ'], ['shift', 'شێفت'], ['in', 'هاتنا کاری'], ['bOut', 'چوونا پشوویێ'], ['bIn', 'هاتنا ژ پشوویێ'], ['out', 'چوونا مالێ'], ['late', 'دەرەنگی (خ)'], ['early', 'زوو چوون (خ)'], ['worked', 'کار'], ['br', 'پشوو'], ['extra', 'پشوویا زێدە'], ['ot', 'کاری زێدە'], ['status', 'دۆخ']];
+  const dayRow = (r) => ({ k: r.k, code: r.e.code, name: r.e.name, shift: r.sh.name + (r.xs ? ' (زێدە)' : ''), in: r.r ? fmtT(r.r.in) : '—', bOut: brOut(r.r), bIn: brBack(r.r), out: r.r ? fmtT(r.r.out) : '—', late: r.r ? r.m.late : 0, early: r.r ? r.m.early : 0, worked: r.r ? hm(r.m.worked) : '0:00', br: r.r ? msTxt(r.m.br) : '0:00', extra: r.r ? msTxt(r.m.extra) : '0:00', ot: r.r ? hm(r.m.ot) : '0:00', status: r.status });
+  const agg = (rows) => {
+    const by = new Map();
+    for (const r of rows) { if (r.status === 'off' || r.status === 'upcoming') continue; const a = by.get(r.e.id) || { code: r.e.code, name: r.e.name, shift: empShift(r.e).name, present: 0, late: 0, lateMin: 0, absent: 0, worked: 0, extra: 0, ot: 0 }; by.set(r.e.id, a);
+      if (r.r) { a.present++; if (r.m.late) { a.late++; a.lateMin += r.m.late; } a.worked += r.m.worked; a.extra += r.m.extra; a.ot += r.m.ot; } else a.absent++; }
+    return [...by.values()].map((a) => ({ ...a, worked: hm(a.worked), extra: msTxt(a.extra), ot: hm(a.ot) }));
+  };
+  const aggCols = [['code', 'ژمارە'], ['name', 'ناڤ'], ['shift', 'شێفت'], ['present', 'ڕۆژێن ئامادە'], ['absent', 'نەئامادە'], ['late', 'جارێن دەرەنگیێ'], ['lateMin', 'دەرەنگی (خ)'], ['worked', 'دەمژمێرێن کاری'], ['extra', 'پشوویا زێدە'], ['ot', 'کاری زێدە']];
+  let cols = dayCols, rows = [], sub = '';
+  if (type === 'daily') { rows = dayRows(ui.repDate).filter((r) => r.status !== 'off'); sub = 'ڕێکەفت: ' + ui.repDate; }
+  else if (type === 'weekly') { const f = addDk(ui.repDate, -6); cols = aggCols; rows = agg(rangeRows(f, ui.repDate)); sub = `${f} → ${ui.repDate}`; }
+  else if (type === 'monthly') { cols = aggCols; rows = agg(rangeRows(mFrom, mTo)); sub = 'هەیڤ: ' + M; }
+  else if (type === 'employee') { const e = empById(ui.repEmp) || st.employees[0]; ui.repEmp = e ? e.id : ''; rows = e ? rangeRows(mFrom, mTo, (r) => r.e.id === e.id && r.status !== 'off') : []; sub = `${e ? e.name : ''} — ${M}`; }
+  else if (type === 'shift') { const sh = shiftById(ui.repShift || 'm'); ui.repShift = sh.id; rows = rangeRows(mFrom, mTo, (r) => r.sh.id === sh.id && r.status !== 'off'); sub = `${sh.name} — ${M}`; }
+  else if (type === 'breaks') { cols = [['k', 'ڕێکەفت'], ['code', 'ژمارە'], ['name', 'ناڤ'], ['shift', 'شێفت'], ['bOut', 'چوونا پشوویێ'], ['bIn', 'هاتنا ژ پشوویێ'], ['br', 'پشوو'], ['extra', 'پشوویا زێدە'], ['review', 'پێداچوون']]; rows = rangeRows(mFrom, mTo, (r) => r.r && r.r.breaks.length).map((r) => ({ ...dayRow(r), review: r.r.brReview ? T.review[r.r.brReview] : '—', _raw: true })); sub = 'هەیڤ: ' + M; }
+  else if (type === 'late') { rows = rangeRows(mFrom, mTo, (r) => r.r && r.m.late > 0); sub = 'هەیڤ: ' + M; }
+  else if (type === 'absence') { cols = [['k', 'ڕێکەفت'], ['code', 'ژمارە'], ['name', 'ناڤ'], ['shift', 'شێفت'], ['status', 'دۆخ']]; rows = rangeRows(mFrom, mTo, (r) => r.status === 'absent'); sub = 'هەیڤ: ' + M; }
+  else if (type === 'overtime') { cols = [['k', 'ڕێکەفت'], ['code', 'ژمارە'], ['name', 'ناڤ'], ['shift', 'شێفت'], ['out', 'چوونا مالێ'], ['ot', 'کاری زێدە'], ['review', 'پێداچوون']]; rows = rangeRows(mFrom, mTo, (r) => r.r && r.m.ot > 0).map((r) => ({ ...dayRow(r), review: r.r.otReview ? T.review[r.r.otReview] : '—', _raw: true })); sub = 'هەیڤ: ' + M; }
+  rows = rows.map((r) => (r._raw || r.code && !r.e ? r : dayRow(r)));
+  const summary = [['تۆمار', rows.length]];
+  if (cols === dayCols) { summary.push(['ئامادە', rows.filter((r) => ['present', 'late', 'working', 'onbreak'].includes(r.status)).length], ['دەرەنگ', rows.filter((r) => r.late > 0).length], ['نەئامادە', rows.filter((r) => r.status === 'absent').length]); }
+  return { title: 'ڕاپۆرتا ' + REPORTS[type], sub, cols, rows, summary };
+}
+const REP_META = {
+  daily: ['📅', 'هەمی هاتن و چوونێن ڕۆژەکێ'], weekly: ['🗓', 'کورتیا ٧ ڕۆژان بۆ هەر کارمەندەکی'], monthly: ['📆', 'کورتیا هەیڤێ بۆ هەر کارمەندەکی'],
+  employee: ['👤', 'هەمی ڕۆژێن کارمەندەکی'], shift: ['🔄', 'تۆمارێن شێفتەکێ'], breaks: ['☕', 'پشوو و پشوویا زێدە'],
+  late: ['⏰', 'هەمی دەرەنگ هاتن'], absence: ['🚫', 'ڕۆژێن نەئامادەبوونێ'], overtime: ['⚡', 'کاری زێدە و پێداچوون'],
+};
+function repRange() {
+  const t = ui.repType, M = ui.repMonth;
+  if (t === 'daily') return [ui.repDate, ui.repDate];
+  if (t === 'weekly') return [addDk(ui.repDate, -6), ui.repDate];
+  return [M + '-01', M + '-' + pad(daysInMonth(M))];
+}
+function repRaw() {
+  const [f, to] = repRange(), t = ui.repType;
+  return rangeRows(f, to, (r) => r.status !== 'off' && (t !== 'employee' || r.e.id === ui.repEmp) && (t !== 'shift' || r.sh.id === ui.repShift));
+}
+function repStats(raw) {
+  const [f, to] = repRange(), recs = raw.filter((r) => r.r), absent = raw.filter((r) => r.status === 'absent');
+  const late = recs.filter((r) => r.m.late > 0), sum = (a, fn) => a.reduce((x, r) => x + fn(r), 0);
+  const days = []; for (let k = f; k <= to && k <= today(); k = addDk(k, 1)) days.push(k);
+  const byDay = days.map((k) => { const rs = raw.filter((r) => r.k === k); return { k, ok: rs.filter((r) => r.r && !r.m.late).length, late: rs.filter((r) => r.r && r.m.late).length, absent: rs.filter((r) => r.status === 'absent').length }; });
+  const hours = Array.from({ length: 24 }, (_, h) => ({ h, n: recs.filter((r) => new Date(r.r.in).getHours() === h).length }));
+  const byShift = st.shifts.map((sh) => { const rs = recs.filter((r) => r.r.shift === sh.id); return { sh, n: rs.length, worked: sum(rs, (r) => r.m.worked), late: rs.filter((r) => r.m.late).length }; });
+  const per = new Map();
+  for (const r of raw) { const a = per.get(r.e.id) || { e: r.e, lateMin: 0, lateN: 0, worked: 0, absent: 0, ot: 0 }; per.set(r.e.id, a);
+    if (r.r) { a.lateMin += r.m.late; if (r.m.late) a.lateN++; a.worked += r.m.worked; a.ot += r.m.ot; } else if (r.status === 'absent') a.absent++; }
+  const P = [...per.values()];
+  return {
+    days, byDay, hours, byShift,
+    present: recs.length, onTime: recs.length - late.length, late: late.length, absent: absent.length,
+    rate: recs.length + absent.length ? Math.round((recs.length / (recs.length + absent.length)) * 1000) / 10 : 0,
+    lateMin: sum(late, (r) => r.m.late), worked: sum(recs, (r) => r.m.worked), ot: sum(recs, (r) => r.m.ot), extra: sum(recs, (r) => r.m.extra),
+    emps: new Set(recs.map((r) => r.e.id)).size, pin: recs.filter((r) => r.r.inM === 'pin' || r.r.outM === 'pin').length, xs: recs.filter((r) => r.r.xs).length,
+    open: recs.filter((r) => !r.r.out).length,
+    topLate: P.filter((a) => a.lateMin).sort((a, b) => b.lateMin - a.lateMin).slice(0, 5),
+    topWork: P.filter((a) => a.worked).sort((a, b) => b.worked - a.worked).slice(0, 5),
+    topAbs: P.filter((a) => a.absent).sort((a, b) => b.absent - a.absent).slice(0, 5),
+  };
+}
+const REP_COLT = { late: 'n', early: 'n', present: 'n', absent: 'n', lateMin: 'n', worked: 'hm', ot: 'hm', br: 'ms', extra: 'ms' };
+const tParse = (v) => { const m = /^(\d+):(\d\d)$/.exec(String(v)); return m ? +m[1] * 60 + +m[2] : null; };
+const repKey = (v) => (typeof v === 'number' ? v : tParse(v) ?? String(v ?? ''));
+function repChartDays(S) {
+  if (S.days.length <= 1) {
+    const hs = S.hours.filter((h) => h.n || (h.h >= 0)), max = Math.max(1, ...hs.map((h) => h.n)), W = 720, H = 220, pl = 30, pb = 26, cw = (W - pl - 8) / 24, bw = cw * 0.62;
+    const y = (v) => H - pb - (v / max) * (H - pb - 20);
+    let g = ''; for (let i = 0; i <= 2; i++) { const v = Math.round((max / 2) * i); g += `<line x1="${pl}" x2="${W - 4}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity=".1"/><text x="${pl - 6}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="currentColor" opacity=".55">${v}</text>`; }
+    hs.forEach((h) => { const x = pl + cw * h.h + (cw - bw) / 2; if (h.n) g += `<path d="M${x},${y(0)}V${y(h.n) + 4}q0,-4 4,-4h${bw - 8}q4,0 4,4V${y(0)}Z" fill="#06b6d4" data-tip="${pad(h.h)}:00–${pad(h.h)}:59 — ${h.n} هاتن"/>`;
+      if (h.h % 2 === 0) g += `<text x="${x + bw / 2}" y="${H - 8}" font-size="10" text-anchor="middle" fill="currentColor" opacity=".55">${pad(h.h)}</text>`; });
+    return `<div class="rp-ch-h"><b>دەمێ هاتنا کارمەندان</b><span class="muted small">ژمارا هاتنان د هەر دەمژمێرەکێ دا</span></div><svg viewBox="0 0 ${W} ${H}" width="100%" class="rp-svg" role="img" aria-label="دەمێ هاتنێ">${g}</svg>`;
+  }
+  const D = S.byDay, max = Math.max(1, ...D.map((d) => d.ok + d.late + d.absent)), top = Math.ceil(max / 4) * 4 || 4;
+  const W = 720, H = 240, pl = 30, pb = 26, cw = (W - pl - 8) / D.length, bw = Math.max(4, Math.min(34, cw * 0.62));
+  const y = (v) => H - pb - (v / top) * (H - pb - 18);
+  let g = ''; for (let i = 0; i <= 4; i++) { const v = (top / 4) * i; g += `<line x1="${pl}" x2="${W - 4}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity=".1"/><text x="${pl - 6}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="currentColor" opacity=".55">${v}</text>`; }
+  const step = Math.ceil(D.length / 16);
+  D.forEach((d, i) => {
+    const x = pl + cw * i + (cw - bw) / 2, segs = [['ok', 'var(--c-present)'], ['late', 'var(--c-late)'], ['absent', 'var(--c-absent)']].filter(([k]) => d[k]);
+    let base = 0;
+    segs.forEach(([k, col], j) => { const v = d[k], y1 = y(base + v), y0 = y(base) - (base ? 2 : 0), h = Math.max(1, y0 - y1), last = j === segs.length - 1, r = last ? Math.min(4, h / 2, bw / 2) : 0;
+      g += `<path d="M${x},${y0}V${y1 + r}${r ? `q0,-${r} ${r},-${r}h${bw - 2 * r}q${r},0 ${r},${r}` : `h${bw}`}V${y0}Z" fill="${col}"/>`; base += v; });
+    g += `<rect x="${pl + cw * i}" y="10" width="${cw}" height="${H - pb - 10}" fill="transparent" data-tip="${d.k} · ${T.weekdays[isoWd(d.k)]}&#10;ل دەمێ خۆ: ${d.ok}&#10;دەرەنگ: ${d.late}&#10;نەئامادە: ${d.absent}"/>`;
+    if (i % step === 0) g += `<text x="${x + bw / 2}" y="${H - 8}" font-size="10" text-anchor="middle" fill="currentColor" opacity=".55">${d.k.slice(8)}</text>`;
+  });
+  return `<div class="rp-ch-h"><b>ئامادەبوون ڕۆژ ب ڕۆژ</b><div class="legend" style="margin:0"><span><i style="background:var(--c-present)"></i>ل دەمێ خۆ</span><span><i style="background:var(--c-late)"></i>دەرەنگ</span><span><i style="background:var(--c-absent)"></i>نەئامادە</span></div></div>
+    <svg viewBox="0 0 ${W} ${H}" width="100%" class="rp-svg" role="img" aria-label="ئامادەبوون ڕۆژ ب ڕۆژ">${g}</svg>`;
+}
+const rpBars = (items, color, fmt) => { const max = Math.max(1, ...items.map((i) => i.v));
+  return items.length ? items.map((i, n) => `<div class="rp-bar" data-tip="${esc(i.l)}: ${esc(fmt(i.v))}"><div class="rp-bar-l"><span class="rp-rank">${n + 1}</span>${esc(i.l)}</div><div class="rp-bar-t"><div style="width:${Math.max(3, (i.v / max) * 100)}%;background:${i.c || color}"></div></div><b class="num">${fmt(i.v)}</b></div>`).join('') : '<div class="muted small" style="padding:18px;text-align:center">چ داتا نینن</div>'; };
+P.reports = () => {
+  if (ui.repType === 'employee' && !empById(ui.repEmp)) ui.repEmp = st.employees[0] ? st.employees[0].id : '';
+  if (ui.repType === 'shift' && !st.shifts.some((s) => s.id === ui.repShift)) ui.repShift = st.shifts[0].id;
+  const rep = buildReport(), S = repStats(repRaw()), [f, to] = repRange();
+  const needMonth = !['daily', 'weekly'].includes(ui.repType);
+  const sort = ui.repSort || {};
+  let rows = rep.rows.slice();
+  if (sort.c && rep.cols.some(([c]) => c === sort.c)) rows.sort((a, b) => { const x = repKey(a[sort.c]), y = repKey(b[sort.c]); return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'ku')) * (sort.d ? -1 : 1); });
+  const cell = (c, v) => (c === 'status' ? statusBadge(v) : c === 'late' && v > 0 && rep.cols[0][0] === 'k' ? `<b class="num" style="color:var(--c-late)">${v}</b>` : `<span class="${typeof v === 'number' || /^[\d:—-]/.test(String(v)) ? 'num' : ''}">${esc(v)}</span>`);
+  const tot = rep.cols.map(([c], i) => { const ty = REP_COLT[c]; if (!ty) return i === 0 ? '<b>کۆ</b>' : '';
+    if (ty === 'n') return `<b class="num">${rows.reduce((a, r) => a + (+r[c] || 0), 0)}</b>`;
+    const v = rows.reduce((a, r) => a + (tParse(r[c]) || 0), 0); return `<b class="num">${ty === 'hm' ? hm(v) : msTxt(v)}</b>`; });
+  const kpi = (ic, col, lbl, val, sub) => `<div class="rp-kpi" style="--k:${col}"><div class="rp-kpi-ic">${ic}</div><div class="rp-kpi-b"><div class="rp-kpi-l">${lbl}</div><div class="rp-kpi-v num">${val}</div><div class="rp-kpi-s">${sub}</div></div></div>`;
+  const comp = S.onTime + S.late + S.absent, pc = (v) => (comp ? Math.round((v / comp) * 100) : 0);
+  const quick = needMonth
+    ? [['ئەڤ هەیڤە', monthNow()], ['هەیڤا بوری', addDk(monthNow() + '-01', -1).slice(0, 7)]].map(([l, v]) => `<button class="btn sm ${ui.repMonth === v ? 'p' : ''}" data-act="repQuick" data-k="repMonth" data-v="${v}">${l}</button>`).join('')
+    : [['ئەڤرۆ', today()], ['دوهی', addDk(today(), -1)]].map(([l, v]) => `<button class="btn sm ${ui.repDate === v ? 'p' : ''}" data-act="repQuick" data-k="repDate" data-v="${v}">${l}</button>`).join('');
+  return ph('ڕاپۆرت', 'ڕاپۆرتێن پرۆفیشنال ب شرۆڤە، چارت، چاپکرن (PDF) و Excel', `<button class="btn" data-act="printReport">🖨 چاپکرن / PDF</button><button class="btn s" data-act="xls">⬇ Excel</button><button class="btn" data-act="csv">CSV</button>`, T.nav[6][2]) +
+  `<div class="rp-types no-print">${Object.entries(REPORTS).map(([k, v]) => `<button class="rp-type ${ui.repType === k ? 'on' : ''}" data-act="repType" data-t="${k}"><span class="rp-type-ic">${REP_META[k][0]}</span><span><b>${v}</b><small>${REP_META[k][1]}</small></span></button>`).join('')}</div>
+  <div class="card no-print rp-filters"><div class="card-b row">
+    ${needMonth ? `<label class="f"><span>هەیڤ</span><input type="month" class="input" data-chg="repMonth" value="${ui.repMonth}"></label>` : `<label class="f"><span>${ui.repType === 'weekly' ? 'دووماهیا حەفتیێ' : 'ڕێکەفت'}</span><input type="date" class="input" data-chg="repDate" value="${ui.repDate}" max="${today()}"></label>`}
+    ${ui.repType === 'employee' ? `<label class="f"><span>کارمەند</span><select class="input" data-chg="repEmp">${st.employees.map((e) => `<option value="${e.id}" ${e.id === ui.repEmp ? 'selected' : ''}>${esc(e.name)} (${esc(e.code)})</option>`).join('')}</select></label>` : ''}
+    ${ui.repType === 'shift' ? `<label class="f"><span>شێفت</span><select class="input" data-chg="repShift">${st.shifts.map((s) => `<option value="${s.id}" ${s.id === ui.repShift ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>` : ''}
+    <div class="row" style="gap:6px;align-self:flex-end">${quick}</div>
+    <label class="f" style="flex:1;min-width:200px"><span>لێگەڕیان د خشتەیێ دا</span><input class="input" data-inp="repQ" id="repQ" placeholder="ناڤ، ژمارە، شێفت..." value="${esc(ui.repQ || '')}"></label>
+  </div></div>
+  <div class="rp-doc">
+    <div class="rp-head"><div class="row" style="gap:14px"><div class="logo" style="width:54px;height:54px">${icon(FP, 30)}</div><div><div class="rp-co">${esc(st.settings.company)}</div><h2 class="rp-title">${REP_META[ui.repType][0]} ${esc(rep.title)}</h2><div class="rp-sub">${esc(rep.sub)}</div></div></div>
+      <div class="rp-meta"><div><span>ماوە</span><b class="num">${f === to ? f : `${f} → ${to}`}</b></div><div><span>دروستکرن</span><b class="num">${fmtDT(Date.now())}</b></div><div><span>تۆمار</span><b class="num">${rows.length}</b></div></div></div>
+    <div class="rp-kpis">
+      ${kpi('📊', '#06b6d4', 'ڕێژا ئامادەبوونێ', S.rate + '%', `<div class="rp-prog"><i style="width:${S.rate}%"></i></div>`)}
+      ${kpi('✅', 'var(--c-present)', 'ئامادەبوون', S.present, `${S.onTime} ل دەمێ خۆ · ${S.emps} کارمەند`)}
+      ${kpi('⏰', 'var(--c-late)', 'دەرەنگ هاتن', S.late, `${S.lateMin} خولەک · تێکڕا ${S.late ? Math.round(S.lateMin / S.late) : 0} خ`)}
+      ${kpi('🚫', 'var(--c-absent)', 'نەئامادەبوون', S.absent, `${pc(S.absent)}% ژ ڕۆژێن کاری`)}
+      ${kpi('🕒', '#8b5cf6', 'دەمژمێرێن کاری', hm(S.worked), `تێکڕا ${S.present ? hm(S.worked / S.present) : '0:00'} بۆ هەر دەوامەکێ`)}
+      ${kpi('⚡', '#f59e0b', 'کاری زێدە', hm(S.ot), `پشوویا زێدە ${msTxt(S.extra)} · ${S.pin} ب ژمارێ`)}
+    </div>
+    <div class="rp-grid">
+      <div class="card rp-card rp-wide">${repChartDays(S)}</div>
+      <div class="card rp-card"><div class="rp-ch-h"><b>پێکهاتا ئامادەبوونێ</b></div>
+        <div class="rp-stack">${[['ok', S.onTime, 'var(--c-present)', 'ل دەمێ خۆ'], ['late', S.late, 'var(--c-late)', 'دەرەنگ'], ['ab', S.absent, 'var(--c-absent)', 'نەئامادە']].filter((x) => x[1]).map(([, v, c, l]) => `<i style="flex:${v};background:${c}" data-tip="${l}: ${v} (${pc(v)}%)"></i>`).join('') || '<i style="flex:1;background:var(--soft)"></i>'}</div>
+        <div class="rp-legend">${[['ل دەمێ خۆ', S.onTime, 'var(--c-present)'], ['دەرەنگ', S.late, 'var(--c-late)'], ['نەئامادە', S.absent, 'var(--c-absent)']].map(([l, v, c]) => `<div><i style="background:${c}"></i>${l}<b class="num">${v}</b><span class="num muted">${pc(v)}%</span></div>`).join('')}</div>
+        <div class="rp-ch-h" style="margin-top:16px"><b>ل دویڤ شێفتان</b></div>
+        ${rpBars(S.byShift.map((x) => ({ l: x.sh.name, v: x.n, c: x.sh.color })), '#06b6d4', (v) => v + ' دەوام')}</div>
+      <div class="card rp-card"><div class="rp-ch-h"><b>⏰ پترین دەرەنگی</b><span class="muted small">خولەک</span></div>${rpBars(S.topLate.map((a) => ({ l: a.e.name, v: a.lateMin })), 'var(--c-late)', (v) => v + ' خ')}</div>
+      <div class="card rp-card"><div class="rp-ch-h"><b>🕒 پترین دەمژمێرێن کاری</b><span class="muted small">دەمژمێر</span></div>${rpBars(S.topWork.map((a) => ({ l: a.e.name, v: a.worked })), '#8b5cf6', (v) => hm(v))}</div>
+      <div class="card rp-card"><div class="rp-ch-h"><b>🚫 پترین نەئامادەبوون</b><span class="muted small">ڕۆژ</span></div>${rpBars(S.topAbs.map((a) => ({ l: a.e.name, v: a.absent })), 'var(--c-absent)', (v) => v + ' ڕۆژ')}</div>
+    </div>
+    <div class="card rp-table"><div class="card-h"><h3>📋 وردەکاریێن ڕاپۆرتێ</h3><span class="muted small no-print" id="repCount">${rows.length} ڕیز · بۆ ڕیزکرنێ لێبدە ل سەر ناڤێ ستوونێ</span></div>
+      <div class="tbl-wrap"><table class="tbl rp-tbl"><thead><tr>${rep.cols.map(([c, l]) => `<th data-act="repSort" data-c="${c}" class="${sort.c === c ? 'sorted' : ''}">${l}<span class="rp-sort">${sort.c === c ? (sort.d ? '▼' : '▲') : '⇅'}</span></th>`).join('')}</tr></thead>
+      <tbody>${rows.map((r) => { const rq = Object.values(r).join(' ').toLowerCase(); return `<tr data-rq="${esc(rq)}" ${ui.repQ && !rq.includes(ui.repQ) ? 'style="display:none"' : ''}>${rep.cols.map(([c]) => `<td>${cell(c, r[c])}</td>`).join('')}</tr>`; }).join('')}</tbody>
+      ${rows.length ? `<tfoot><tr>${tot.map((x) => `<td>${x}</td>`).join('')}</tr></tfoot>` : ''}</table></div>
+      ${rows.length ? '' : '<div class="empty">چ داتا بۆ ڤێ ماوەیێ نینن</div>'}</div>
+    <div class="print-only rp-sign"><div>واژۆیا بەڕێوەبەری: ............................</div><div>واژۆیا بەشێ کارگێڕیێ: ............................</div></div>
+    <div class="rp-foot"><span>Fingerprint Attendance Pro</span><span class="num">${fmtDT(Date.now())}</span>${devTag()}</div>
+  </div>`;
+};
+function applyRepFilter() {
+  const q = (document.getElementById('repQ')?.value || '').trim().toLowerCase(); ui.repQ = q; let n = 0;
+  document.querySelectorAll('.rp-tbl tbody tr').forEach((tr) => { const ok = !q || tr.dataset.rq.includes(q); tr.style.display = ok ? '' : 'none'; if (ok) n++; });
+  const c = document.getElementById('repCount'); if (c) c.textContent = `${n} ڕیز · بۆ ڕیزکرنێ لێبدە ل سەر ناڤێ ستوونێ`;
+}
+
+/* ---------- salary ---------- */
+function salaryCalc(e, M) {
+  const from = M + '-01', to = M + '-' + pad(daysInMonth(M));
+  let sched = 0; for (let k = from; k <= to; k = addDk(k, 1)) if (!isOff(e, k) && !(e.hire && k < e.hire)) sched++;
+  const rows = rangeRows(from, to, (r) => r.e.id === e.id);
+  const recs = rows.filter((r) => r.r && r.r.out);
+  const absent = rows.filter((r) => r.status === 'absent').length;
+  const lateMin = recs.reduce((a, r) => a + r.m.late, 0);
+  const extraMin = Math.round(recs.filter((r) => r.r.brReview !== 'approved').reduce((a, r) => a + r.m.extra, 0) / 60);
+  const otMin = recs.filter((r) => !r.xs && r.r.otReview === 'approved').reduce((a, r) => a + r.m.ot, 0);
+  const xsRecs = recs.filter((r) => r.xs && r.r.otReview === 'approved'), xsMin = xsRecs.reduce((a, r) => a + r.m.ot, 0);
+  const day = sched ? e.salary / sched : 0, minute = day / (empShift(e).hours * 60);
+  const lines = [
+    { k: 'absence', label: `نەئامادەبوون (${absent} ڕۆژ)`, amount: -absent * day },
+    { k: 'late', label: `دەرەنگی (${lateMin} خولەک)`, amount: -lateMin * minute },
+    { k: 'extra', label: `پشوویا زێدە یا نەپەسەندکری (${extraMin} خولەک)`, amount: -extraMin * minute },
+    { k: 'ot', label: `کاری زێدە یێ پەسەندکری (${otMin} خولەک × ${st.settings.otMult})`, amount: otMin * minute * st.settings.otMult },
+    { k: 'xs', label: `شێفتێن زێدە یێن پەسەندکری (${xsRecs.length} شێفت، ${xsMin} خولەک × ${st.settings.otMult})`, amount: xsMin * minute * st.settings.otMult },
+  ].filter((l) => Math.round(l.amount) !== 0).map((l) => ({ ...l, ok: !!st.salaryOk[`${e.id}|${M}|${l.k}`] }));
+  const net = e.salary + lines.filter((l) => l.ok).reduce((a, l) => a + l.amount, 0);
+  return { sched, present: recs.filter((r) => !r.xs).length, xsN: rows.filter((r) => r.xs && r.r).length, absent, lateMin, extraMin, otMin, lines, net, pending: lines.filter((l) => !l.ok).length };
+}
+P.salary = () => {
+  const M = ui.salMonth;
+  const rows = st.employees.filter((e) => e.active).map((e) => { const s = salaryCalc(e, M);
+    return `<tr><td class="num muted">${esc(e.code)}</td><td><b>${esc(e.name)}</b></td><td>${money(e.salary)}</td><td class="num">${s.present}/${s.sched}</td>
+      <td>${s.lines.map((l) => `<label class="row small" style="gap:6px;margin:2px 0"><input type="checkbox" data-chg="salOk" data-key="${e.id}|${M}|${l.k}" ${l.ok ? 'checked' : ''}> <span style="color:${l.amount < 0 ? 'var(--c-absent)' : 'var(--c-present)'}" class="num">${l.amount < 0 ? '−' : '+'}${Math.round(Math.abs(l.amount)).toLocaleString('en-US')}</span> ${esc(l.label)}</label>`).join('') || '<span class="muted">—</span>'}</td>
+      <td><b>${money(s.net)}</b>${s.pending ? `<br>${badge('pending', s.pending + ' ل بەندا پەسەندکرنێ')}` : ''}</td><td class="no-print"><button class="btn sm" data-act="slip" data-id="${e.id}">پسوولە</button></td></tr>`; }).join('');
+  return ph('حسابێ مووچە', 'هەر کێمکرن و زێدەکرنەک پێدڤی ب پەسەندکرنا بەڕێوەبەری هەیە بەری کو بکەڤیتە د مووچەی دا', `<button class="btn" data-act="printReport">🖨 چاپکرن</button>`, T.nav[7][2]) +
+    `<div class="card"><div class="card-b row no-print"><label class="f"><span>هەیڤ</span><input type="month" class="input" data-chg="salMonth" value="${M}"></label>
+    <div class="small muted" style="flex:1">نرخا ڕۆژێ = مووچە ÷ ڕۆژێن کاری یێن خشتەکری. کاری زێدە × ${num(st.settings.otMult)}. پشوویا پەسەندکری ناهێتە کێمکرن.</div></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>ژمارە</th><th>ناڤ</th><th>مووچێ بنەڕەت</th><th>ئامادە/خشتە</th><th>کێمکرن و زێدەکرن (☑ = پەسەندکری)</th><th>مووچێ پاقژ</th><th class="no-print"></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+};
+
+P.devices = () => {
+  const d = dev(), real = isReal(), fut = d.mode === 'futronic', secure = !!(window.isSecureContext && window.crypto && crypto.subtle);
+  const nTpl = st.employees.reduce((a, e) => a + (e.tpl || []).length, 0), nDemo = st.employees.reduce((a, e) => a + e.fp.length, 0);
+  const t = ui.devTest;
+  const testBox = !t ? '' : t.busy ? `<div class="alert info" id="devTestRes">⏳ تبلا خۆ دانە سەر ئامێری...</div>`
+    : t.ok ? `<div class="alert info" id="devTestRes" style="border-color:var(--emerald)">✓ ئامێر کار دکەت — کوالیتیا وێنەی: <b class="num">${num(t.q)}</b>${t.q < d.q ? ' (کێمە — تبلێ پاقژ بکە و باش دانە)' : ''}</div>`
+    : `<div class="alert" id="devTestRes" style="border-color:#e11d48;color:#fda4af">✗ ${esc(t.msg)}</div>`;
+  const inp = (k, l, extra = 'type="number" min="1"') => `<label class="f"><span>${l}</span><input class="input" name="${k}" ${extra} value="${esc(d[k])}" style="direction:ltr;text-align:right"></label>`;
+  return ph('ئامێرێن پەنجەمۆر', 'گرێدانا ئامێرێ پەنجەمۆرێ (USB) ب ڤی کۆمپیوتەری', '', T.nav[8][2]) +
+  `<div class="grid g2" style="align-items:start"><form class="card" data-form="devCfg"><div class="card-h"><h3>ئامێرێ پەنجەمۆرێ</h3>${real ? badge('present', devName()) : badge('demo', 'DEMO')}</div><div class="card-b grid g2">
+    <label class="f" style="grid-column:1/-1"><span>جۆرێ ئامێری</span><select class="input" name="mode">
+      <option value="futronic" ${fut ? 'selected' : ''}>Futronic FS80H (ڕاستەقینە — FapFutronic.exe)</option>
+      <option value="secugen" ${d.mode === 'secugen' ? 'selected' : ''}>SecuGen USB (ڕاستەقینە — SecuGen WebAPI)</option>
+      <option value="demo" ${real ? '' : 'selected'}>نمایش (DEMO — بێ پەنجەمۆرا ڕاستەقینە)</option></select></label>
+    ${inp('url', fut ? 'ناڤونیشانا FapFutronic' : 'ناڤونیشانا خزمەتگوزاریا SecuGen', 'type="url" required')}${fut ? `<input type="hidden" name="lic" value="">` : inp('lic', 'لایسەنس (licstr — ئەگەر هەبیت)', 'type="text"')}
+    ${inp('thr', 'کەمترین خالا گونجاندنێ (1–199)', 'type="number" min="1" max="199"')}${inp('q', 'کەمترین کوالیتی بۆ ناسینێ (1–100)', 'type="number" min="1" max="100"')}
+    ${inp('eq', 'کەمترین کوالیتی بۆ تۆمارکرنێ (1–100)', 'type="number" min="1" max="100"')}${inp('timeout', 'ماوەیێ چاوەڕێکرنا تبلێ (ms)', 'type="number" min="2000" max="60000" step="1000"')}
+    <div class="row" style="grid-column:1/-1"><button class="btn p">پاشەکەفتکرن</button>${real ? `<button type="button" class="btn s" data-act="devTest" ${t && t.busy ? 'disabled' : ''}>${icon(FP, 16)} تاقیکرنا ئامێری</button>${fut ? '' : `<a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener">قەبوولکرنا سەرتیفیکەیتێ ↗</a>`}` : ''}</div>
+    <div style="grid-column:1/-1">${testBox}</div>
+    <p class="small muted" style="grid-column:1/-1;margin:0">پەنجەمۆرێن ڕاستەقینە یێن تۆمارکری: <b class="num">${num(nTpl)}</b> · پەنجەمۆرێن نمایشی: <b class="num">${num(nDemo)}</b>. پەنجەمۆرێن نمایشی ب ئامێرێ ڕاستەقینە کار ناکەن — دڤێت هەر کارمەندەک ب ئامێرێ ڕاستەقینە دووبارە بهێتە تۆمارکرن. ئەگەر جۆرێ ئامێری بگوهۆڕی، پەنجەمۆر دڤێت دووبارە بهێنە تۆمارکرن.</p>
+    ${secure ? '' : `<div class="alert" style="grid-column:1/-1;border-color:#e11d48">⚠ ئەڤ پەڕە نە ل سەر HTTPS یە، لەوا ئینکریپتکرنا پەنجەمۆران ل ڤێرە کار ناکەت. مالپەڕی ب <b>https://</b> ڤەکە (یان فایلێ HTML ل سەر کۆمپیوتەری ڤەکە).</div>`}
+    </div></form>
+${fut ? `    <div class="card"><div class="card-h"><h3>چەوا Futronic FS80H ب کۆمپیوتەرا Windows ڤە گرێبدەم؟</h3></div><div class="card-b small" style="line-height:2.1">
+    <ol style="padding-inline-start:20px;margin:0">
+      <li>ئامێرێ Futronic ب USB ڤە گرێبدە و <b>درایڤەرێ Futronic</b> دامەزرینە (ژ <span class="num">futronic-tech.com</span> یان CD یا ئامێری). د <b>Device Manager</b> دا دڤێت Futronic دیار ببیت.</li>
+      <li>بوخچا <b class="num">FapFutronic</b> (د زیپێ دا) ل سەر کۆمپیوتەری ڤەکە، بۆ نموونە <span class="num">C:\FapFutronic</span>.</li>
+      <li>فایلا <b class="num">ftrScanAPI.dll</b> (64-bit) دگەل درایڤەر/SDK یا Futronic دهێت — ئەگەر «تاقیکرنا ئامێری» گۆت نەهاتە دیتن، وێ کۆپی بکە بۆ هەمان بوخچا <span class="num">FapFutronic.exe</span>.</li>
+      <li><b class="num">FapFutronic.exe</b> ڤەکە و پەنجەرێ ڤەکری بهێلە. ئەگەر Windows گۆت «Windows protected your PC»: <b>More info → Run anyway</b>. بۆ ڤەبوونا ئۆتۆماتیکی: <span class="num">Win+R → shell:startup</span> و شۆرتکەتەکێ وێ تێدا دانە.</li>
+      <li>د ڤی پەڕی دا <b>Futronic FS80H</b> هەلبژێرە، ناڤونیشان <span class="num">http://localhost:8090</span>، پاشەکەفت بکە.</li>
+      <li>ئەگەر وێبگەڕ دەستوور خواست بۆ «تۆڕا ناڤخۆیی / ئامێرێن ڤێ کۆمپیوتەرێ» — <b>Allow</b>.</li>
+      <li>لێبدە ل سەر <b>«تاقیکرنا ئامێری»</b> و تبلا خۆ دانە — دڤێت کوالیتی دیار ببیت. پاشی پەنجەمۆرا کارمەندان تۆمار بکە.</li>
+      <li>ئەگەر مالپەڕێ تە نە <span class="num">netlify.app</span> و نە <span class="num">github.io</span> بیت، ناڤونیشانێ وی د <span class="num">allowed-origins.txt</span> دا بنڤیسە.</li>` : `    <div class="card"><div class="card-h"><h3>چەوا SecuGen ب کۆمپیوتەرا Windows ڤە گرێبدەم؟</h3></div><div class="card-b small" style="line-height:2.1">
+    <ol style="padding-inline-start:20px;margin:0">
+      <li>ئامێرێ SecuGen (Hamster Pro 20 / Hamster Pro / Hamster IV …) ب USB ڤە گرێبدە و <b>درایڤەرێ SecuGen</b> دامەزرینە (ژ مالپەڕێ SecuGen). د <b>Device Manager</b> دا دڤێت ئامێر دیار ببیت.</li>
+      <li><b>SecuGen WebAPI</b> (خزمەتگوزاریا <span class="num">SgiBioSrv</span>) ل سەر هەمان کۆمپیوتەری دامەزرینە — ئەڤ خزمەتگوزاریا فەرمی یا SecuGen ڕێکێ ددەتە وێبگەڕی ئامێری بخوینیت.</li>
+      <li>د ڤی پەڕی دا دۆخێ <b>SecuGen USB</b> هەلبژێرە. ناڤونیشانێ ئاسایی <span class="num">https://localhost:8443</span> ە؛ هندەک وەشان <span class="num">8000</span> بکاردئینن.</li>
+      <li>جارەکێ لێبدە ل سەر <b>«قەبوولکرنا سەرتیفیکەیتێ»</b> و د وێبگەڕی دا «Advanced → Proceed» هەلبژێرە (سەرتیفیکەیتێ خۆیی یێ SecuGen).</li>
+      <li>ئەگەر وێبگەڕ پرسیار کر «دەستووری ددەی ب تۆڕا ناڤخۆیی/ئامێرێن ڤێ کۆمپیوتەرێ؟» — <b>Allow</b> هەلبژێرە.</li>
+      <li>لێبدە ل سەر <b>«تاقیکرنا ئامێری»</b> و تبلا خۆ دانە — دڤێت کوالیتی دیار ببیت.</li>
+      <li>ل پەڕێ <a href="#/enroll">تۆمارکرنا پەنجەمۆر</a> پەنجەمۆرا هەر کارمەندەکی تۆمار بکە (باشترە ٢ تبل)، پاشی <a href="#/kiosk">کیۆسکێ</a> ڤەکە.</li>`}</ol>
+    <p class="muted" style="margin-top:10px">⚠ داتا د ڤی وێبگەڕی دا دهێنە پاشەکەفتکرن: کیۆسک و تۆمارکرن دڤێت ل سەر <b>هەمان کۆمپیوتەر و هەمان وێبگەڕ</b> بن کو ئامێر پێڤە گرێدایە. وێنەیێن پەنجەمۆرێ قەت ناهێنە پاشەکەفتکرن.</p></div></div></div>`;
+};
+
+P.settings = () => {
+  const S = st.settings;
+  const f = (k, l, extra = 'type="number" min="0"') => `<label class="f"><span>${l}</span><input class="input" name="${k}" ${extra} value="${esc(S[k])}"></label>`;
+  return ph('ڕێکخستن', 'ڕێکخستنێن سیستەمی، پاشەکەفت و تۆمارا چالاکیان', '', T.nav[9][2]) +
+    `<div class="grid g2" style="align-items:start"><form class="card" data-form="settings"><div class="card-h"><h3>ڕێکخستنێن ئامادەبوونێ</h3></div><div class="card-b grid g2">
+      ${f('company', 'ناڤێ کۆمپانیێ', 'type="text"')}${f('currency', 'دراڤ', 'type="text"')}
+      ${f('grace', 'ماوەیێ لێبۆرینا دەرەنگیێ (خولەک)')}${f('earlyGrace', 'لێبۆرینا زوو چوونێ (خولەک)')}
+      ${f('otMin', 'کەمترین کاری زێدە (خولەک)')}${f('earlyWindow', 'هاتنا زوو بەری شێفتی (خولەک)')}
+      ${f('dupSec', 'ڕێگریا تۆمارا دووبارە (چرکە)')}${f('autoCloseH', 'گرتنا ئۆتۆماتیکی پشتی (دەمژمێر)')}
+      ${f('otMult', 'ڕێژەیا مووچێ کاری زێدە', 'type="number" min="1" step="0.1"')}
+      <label class="row" style="grid-column:1/-1;gap:8px"><input type="checkbox" name="pinAllow" ${S.pinAllow !== false ? 'checked' : ''}> 🔢 ڕێدان ب تۆمارکرنێ ب ژمارا تایبەت (PIN) ئەگەر پەنجەمۆر کار نەکەت</label>
+      <label class="row" style="grid-column:1/-1;gap:8px"><input type="checkbox" name="xsAllow" ${S.xsAllow !== false ? 'checked' : ''}> ⚡ ڕێدان ب شێفتا زێدە</label>
+      <div style="grid-column:1/-1"><button class="btn p">پاشەکەفتکرن</button></div></div></form>
+      <div class="grid"><div class="card"><div class="card-h"><h3>پاشەکەفت (Backup)</h3></div><div class="card-b row">
+        <button class="btn s" data-act="backup">⬇ داگرتنا پاشەکەفتێ (JSON)</button>
+        <label class="btn">⬆ ڤەگەڕاندن<input type="file" accept="application/json" data-chg="restore" hidden></label>
+        <button class="btn d" data-act="reset">ڕێسێتکرنا داتایێن نمایشی</button><button class="btn d" data-act="clearAll">دەستپێکرنا نوی (بێ داتایێن نمایشی)</button></div></div>
+      <form class="card" data-form="changePw"><div class="card-h"><h3>گوهۆڕینا پەیڤا نهێنی</h3></div><div class="card-b grid g2">
+        <label class="f"><span>پەیڤا نهێنی یا نوکە</span><input class="input" type="password" name="cur" required></label>
+        <label class="f"><span>پەیڤا نهێنی یا نوی (کێمتر نە ژ ٨ پیتان)</span><input class="input" type="password" name="pw" minlength="8" required></label>
+        <div><button class="btn p">گوهۆڕین</button></div></div></form></div></div>
+    <div class="card" style="margin-top:16px"><div class="card-h"><h3>تۆمارا چالاکیان (Audit log)</h3></div><div class="tbl-wrap" style="max-height:420px"><table class="tbl"><thead><tr><th>دەم</th><th>کردار</th><th>وردەکاری</th></tr></thead><tbody>
+      ${st.audit.slice(0, 80).map((a) => `<tr><td class="num">${fmtDT(a.t)}</td><td class="num">${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`).join('')}</tbody></table></div></div>`;
+};
+
+/* ---------- SecuGen WebAPI (real USB reader) ---------- */
+// A web page cannot read USB by itself. SecuGen's Windows service "SgiBioSrv" (SecuGen WebAPI) runs on the PC
+// the reader is plugged into and answers on https://localhost:8443. Only the ISO template it returns is used;
+// the fingerprint image that comes in the same reply is dropped immediately and never stored.
+const SG_ERR = {
+  1: 'خەلەتیەکا گشتی یا ئامێری', 2: 'ئامێر نەهاتە ناسین', 3: 'پارامێتەر نە دروستن', 51: 'بارکرنا فایلێن سیستەمی سەرنەکەفت',
+  52: 'دەستپێکرنا سێنسەری سەرنەکەفت', 53: 'ئامێر نەهاتە دیتن — USB و درایڤەری پشکنە', 54: 'دەم ب دووماهی هات — تبل نەهاتە دانان',
+  55: 'چ ئامێر بەردەست نینە', 56: 'بارکرنا درایڤەری سەرنەکەفت', 57: 'وێنە نە دروستە — دووبارە هەول بدە', 58: 'USB بانداویدێ کێمە',
+  59: 'ئامێر مژوولە — بەرنامەیەکێ دی ئامێری بکاردئینیت', 60: 'نەشیا ژمارا زنجیرەیا ئامێری بخوینیت', 61: 'ئەڤ ئامێرە پشتەڤانی ناهێتەکرن',
+};
+const sgErrText = (c) => (dev().mode === 'futronic' && c === 51 ? 'فایلا ftrScanAPI.dll نەهاتە دیتن — درایڤەرێ Futronic دامەزرینە یان ftrScanAPI.dll (64-bit) ل نک FapFutronic.exe دانە' : dev().mode === 'futronic' && c === 53 ? 'ئامێرێ Futronic نەهاتە دیتن — USB و درایڤەرێ Futronic پشکنە' : null) || SG_ERR[c] || (c >= 10000 ? `خەلەتیا لایسەنسا SecuGen (کۆد ${c})` : c >= 1000 ? `خەلەتیا خزمەتگوزاریا SgiBioSrv (کۆد ${c})` : `خەلەتیا ئامێری (کۆد ${c})`);
+class SgError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
+async function sgPost(path, params, waitMs) {
+  const d = dev(), ctl = new AbortController(), to = setTimeout(() => ctl.abort(), waitMs);
+  // same request shape as SecuGen's own samples: a urlencoded string body (a "simple" CORS request)
+  const body = Object.entries({ ...params, licstr: d.lic, templateFormat: 'ISO' }).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+  let res;
+  try { res = await fetch(String(d.url).replace(/\/+$/, '') + '/' + path, { method: 'POST', body, signal: ctl.signal, cache: 'no-store' }); }
+  catch { throw new SgError('net', d.mode === 'futronic' ? `نەشیا ب FapFutronic (${d.url}) ڤە گرێبدەت — بەرنامێ FapFutronic.exe ل سەر ڤی کۆمپیوتەری ڤەکریە؟` : `نەشیا ب خزمەتگوزاریا SecuGen (${d.url}) ڤە گرێبدەت — SgiBioSrv کار دکەت؟ سەرتیفیکەیت هاتیە قەبوولکرن؟`); }
+  finally { clearTimeout(to); }
+  if (res.status === 403 && d.mode === 'futronic') throw new SgError('http', `FapFutronic ئەڤ مالپەڕە (${location.origin}) قەبوول نەکر — ناڤونیشانێ مالپەڕی بنڤیسە د allowed-origins.txt دا`);
+  if (!res.ok) throw new SgError('http', `خزمەتگوزاریا ئامێری بەرسڤا HTTP ${res.status} دا`);
+  try { return await res.json(); } catch { throw new SgError('bad', 'بەرسڤا خزمەتگوزاریا ئامێری نە دروستە'); }
+}
+async function sgCapture() {
+  const d = dev();
+  const j = await sgPost('SGIFPCapture', { Timeout: d.timeout, Quality: d.q }, +d.timeout + 8000);
+  const code = +j.ErrorCode, tpl = j.TemplateBase64, q = +j.ImageQuality || 0;
+  for (const k of Object.keys(j)) delete j[k]; // drop the image (BMPBase64 …) straight away — never kept
+  if (code !== 0) throw new SgError(code, sgErrText(code));
+  if (!tpl) throw new SgError('bad', 'خزمەتگوزاریا ئامێری چ تێمپلەیت نەدا');
+  return { tpl, q };
+}
+async function sgScore(t1, t2) {
+  const j = await sgPost('SGIMatchScore', { template1: t1, template2: t2 }, 15000);
+  if (+j.ErrorCode !== 0) throw new SgError(+j.ErrorCode, sgErrText(+j.ErrorCode));
+  return +j.MatchingScore || 0;
+}
+
+/* templates are encrypted at rest with AES-256-GCM; the key is derived from the login password (PBKDF2)
+   and only lives in this tab's sessionStorage while signed in */
+const b64 = (u8) => { let x = ''; for (const c of u8) x += String.fromCharCode(c); return btoa(x); };
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const te = new TextEncoder(), aad = (eid, f) => te.encode(`fap-template:${eid}:${f}`);
+const hasKey = () => !!sessionStorage.getItem('fap-k');
+async function keyFrom(pw) {
+  if (!st.fpSalt) st.fpSalt = b64(crypto.getRandomValues(new Uint8Array(16)));
+  const base = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const raw = b64(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64(st.fpSalt), iterations: 210000 }, base, 256)));
+  return { raw, key: await importKey(raw) };
+}
+const importKey = (raw) => crypto.subtle.importKey('raw', unb64(raw), 'AES-GCM', false, ['encrypt', 'decrypt']);
+async function seal(key, text, ad) { const iv = crypto.getRandomValues(new Uint8Array(12)); return { iv: b64(iv), ct: b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: ad }, key, te.encode(text)))) }; }
+async function open_(key, o, ad) { return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.iv), additionalData: ad }, key, unb64(o.ct))); }
+const CHECK_AD = te.encode('fap-key-check');
+async function unlockKey(pw) { // true when the derived key opens the stored templates
+  if (!(window.crypto && crypto.subtle)) return false;
+  const k = await keyFrom(pw);
+  if (st.fpCheck) { try { await open_(k.key, st.fpCheck, CHECK_AD); } catch { return false; } }
+  else st.fpCheck = await seal(k.key, 'ok', CHECK_AD);
+  sessionStorage.setItem('fap-k', k.raw); save(); return true;
+}
+async function tplKey() { const raw = sessionStorage.getItem('fap-k'); return raw && window.crypto && crypto.subtle ? importKey(raw) : null; }
+async function rekey(oldPw, newPw) { // re-encrypt every template when the password changes
+  const o = await keyFrom(oldPw), n = await keyFrom(newPw), plain = [];
+  if (st.fpCheck) await open_(o.key, st.fpCheck, CHECK_AD);
+  for (const e of st.employees) for (const t of e.tpl || []) plain.push([e, t, await open_(o.key, t, aad(e.id, t.f))]);
+  for (const [e, t, x] of plain) Object.assign(t, await seal(n.key, x, aad(e.id, t.f)));
+  st.fpCheck = await seal(n.key, 'ok', CHECK_AD); sessionStorage.setItem('fap-k', n.raw);
+}
+async function sgIdentify(cap) { // 1:N — best score at or above the threshold
+  const key = await tplKey(); if (!key) throw new SgError('key', 'پەنجەمۆر قفلن — پەیڤا نهێنی بنڤیسە');
+  const thr = +dev().thr; let best = null;
+  for (const e of st.employees) {
+    if (!e.active || !(e.tpl || []).length) continue;
+    for (const t of e.tpl) {
+      const score = await sgScore(cap.tpl, await open_(key, t, aad(e.id, t.f)));
+      if (score >= thr && (!best || score > best.score)) best = { e, f: t.f, score };
+    }
+  }
+  return best;
+}
+const unlockForm = () => `<form data-form="fpUnlock" class="row" style="justify-content:center;flex-wrap:wrap;gap:8px;margin-top:8px">
+  <span class="small" style="width:100%;text-align:center">🔒 بۆ ڤەکرنا پەنجەمۆرێن ئینکریپتکری، پەیڤا نهێنی یا چوونەژوورێ بنڤیسە</span>
+  <input class="input" type="password" name="pw" required autocomplete="current-password" style="max-width:240px;direction:ltr" placeholder="••••••••"><button class="btn p">ڤەکرن</button></form>`;
+
+/* ---------- kiosk ---------- */
+const AC = {
+  check_in: { c: '#10b981', d: '#047857', t: 'بخێر بێی!', msg: 'هاتنا تە بۆ کاری هاتە تۆمارکرن', sub: 'دەستپێکرنا دەوامێ', ic: 'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3' },
+  break_start: { c: '#f59e0b', d: '#b45309', t: 'پشوویەکا خۆش!', msg: 'چوونا تە بۆ پشوویێ هاتە تۆمارکرن', sub: 'دەستپێکرنا پشوویێ', ic: 'M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4ZM6 2v2M10 2v2M14 2v2' },
+  break_end: { c: '#06b6d4', d: '#0e7490', t: 'بخێر هاتیەڤە!', msg: 'هاتنا تە ژ پشوویێ هاتە تۆمارکرن', sub: 'ڤەگەڕیان بۆ سەر کاری', ic: 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11' },
+  check_out: { c: '#8b5cf6', d: '#6d28d9', t: 'ب سلامەتی بچیە مالێ!', msg: 'چوونا تە بۆ مالێ هاتە تۆمارکرن', sub: 'دووماهیا دەوامێ', ic: 'M3 10.5 12 3l9 7.5M5 9.5V21h5v-6h4v6h5V9.5' },
+};
+const K_MSG = {
+  unknown: ['پەنجەمۆر نەهاتە ناسین', 'هیڤیە تبلا خۆ ب دورستی دانە سەر ئامێری و دووبارە هەول بدە.'],
+  duplicate: ['تۆمارا تە بەری نوکە هاتیە وەرگرتن', 'هیڤیە کێمەکێ ڕاوەستە پاشی دووبارە هەول بدە.'],
+  no_shift: ['نوکە چ شێفت بۆ تە نینە', 'دەمێ شێفتا تە نەهاتیە یان ئەڤرۆ ڕۆژا بێهنڤەدانا تەیە.'],
+  already_completed: ['تە شێفتا خۆ ب دووماهی ئینایە', 'هاتن و چوونا تە بۆ ڤێ شێفتێ هاتینە تۆمارکرن.'],
+  inactive: ['ئەڤ کارمەندە نەچالاکە', 'پەیوەندیێ ب بەڕێوەبەری بکە.'],
+  not_in: ['تو هێشتا هاتنا خۆ تۆمار نەکریە', 'سەرەتا «هاتنا کاری» هەلبژێرە و پەنجەمۆرا خۆ دانە.'],
+  already_in: ['تو بەری نوکە ل سەر کاری یی', 'هاتنا تە بۆ ڤێ شێفتێ بەری نوکە هاتیە تۆمارکرن.'],
+  already_break: ['تو نوکە ل پشوویێ یی', 'بۆ ڤەگەڕیانێ «هاتنا ژ پشوویێ» هەلبژێرە.'],
+  not_break: ['تو نوکە ل پشوویێ نینی', 'بۆ چوونا پشوویێ «چوونا پشوویێ» هەلبژێرە.'],
+  bad_pin: ['ژمارا تایبەت نە دروستە', 'ژمارا خۆ ب دروستی بنڤیسە، یان پەیوەندیێ ب بەڕێوەبەری بکە.'],
+  pin_locked: ['گەلەک هەولێن خەلەت', 'بۆ پاراستنێ، تۆمارکرن ب ژمارێ بۆ دەمەکێ کورت هاتە ڕاگرتن. پشتی خولەکەکێ دووبارە هەول بدە.'],
+  timeout: ['تبل نەهاتە دانان', 'تبلا خۆ دانە سەر ئامێری و دووبارە هەول بدە.'],
+  lowq: ['کوالیتیا پەنجەمۆرێ کێمە', 'تبلا خۆ پاقژ و هشک بکە و ب تەمامی دانە سەر ئامێری.'],
+  device: ['ئامێرێ پەنجەمۆرێ کار ناکەت', 'پەیوەندیێ ب بەڕێوەبەری بکە.'],
+};
+let kTimer = null, kModeTimer = null;
+function beep(ok) {
+  try {
+    const ctx = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
+    (ok ? [880, 1320] : [220, 180]).forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = ok ? 'sine' : 'square'; o.frequency.value = f;
+      const t0 = ctx.currentTime + i * 0.14; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(ok ? 0.25 : 0.12, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.13);
+      o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + 0.15);
+    });
+  } catch (e) { /* audio not available */ }
+}
+function timeline(r, hi) {
+  const items = [{ a: 'check_in', t: r.in }];
+  r.breaks.forEach((b) => { items.push({ a: 'break_start', t: b.start }); items.push({ a: 'break_end', t: b.end }); });
+  items.push({ a: 'check_out', t: r.out });
+  return `<div class="k-tl">${items.map((x, i) => `${i ? '<span class="k-tl-arrow">←</span>' : ''}<div class="k-tl-i ${x.t ? '' : 'wait'} ${hi && x.t === hi ? 'hi' : ''}" style="--c:${AC[x.a].c}">${icon(AC[x.a].ic, 16)}<div><div class="k-tl-l">${T.actions[x.a]}</div><b class="num">${x.t ? fmtT(x.t) : '— : —'}</b></div></div>`).join('')}</div>`;
+}
+const kInfo = (label, val, color = '#fff') => `<div class="k-info"><div class="k-info-l">${label}</div><div class="k-info-v num" style="color:${color}">${val}</div></div>`;
+function kiosk() {
+  const k = ui.kiosk, real = isReal(), enrolled = st.employees.filter((e) => e.active && e.fp.length);
+  const open = st.records.filter((r) => !r.out), onBreak = open.filter((r) => r.breaks.some((b) => !b.end)).length;
+  const now = new Date();
+  let center = '';
+  if (k.phase === 'idle' || k.phase === 'scanning') {
+    const mode = k.mode && AC[k.mode];
+    center = `<div class="k-tiles">${Object.entries(AC).map(([a, c]) => `<button class="k-tile ${k.mode === a ? 'on' : ''}" style="--c:${c.c};--d:${c.d}" data-act="kMode" data-a="${a}" ${k.phase === 'scanning' ? 'disabled' : ''}>
+        <span class="k-tile-ic">${icon(c.ic, 34)}</span><span class="k-tile-t">${T.actions[a]}</span><span class="k-tile-s">${a === 'break_start' ? num(shiftById('m').brk) + ' خولەک' : c.sub}</span></button>`).join('')}</div>
+      <button class="fp-btn ${k.phase === 'scanning' ? 'scan' : ''}" style="${mode ? `background:linear-gradient(135deg,${mode.c},${mode.d});box-shadow:0 0 90px ${mode.c}66` : ''}" data-act="kScan" ${k.phase === 'scanning' ? 'disabled' : ''} aria-label="پەنجەمۆر"><span class="scanline"></span>${icon(FP, 130, 1.4)}</button>
+      <div class="k-title">${k.phase === 'scanning' ? (real ? 'نوکە تبلا خۆ دانە سەر ئامێری...' : 'پەنجەمۆر دهێتە خواندن...') : mode ? `تبلا خۆ دانە سەر ئامێری بۆ <span style="color:${mode.c}">«${T.actions[k.mode]}»</span>` : 'تبلا خۆ دانە سەر ئامێرێ پەنجەمۆرێ'}</div>
+      ${pinOn() ? `<button class="k-pin-btn" data-act="kPin" ${k.phase === 'scanning' ? 'disabled' : ''}>🔢 پەنجەمۆر کار ناکەت؟ <b>ژمارا خۆ بنڤیسە</b></button>` : ''}
+      <div class="k-sub">${k.phase === 'scanning' && real ? `ئامێرێ ${devName()} ل بەندا تبلا تەیە` : mode ? (real ? 'ئامێر ئامادەیە — تبلا خۆ دانە' : 'پاشی لێدانێ ل سەر دوگمێ پەنجەمۆرێ') : 'سەرەتا ئێک ژ چار دوگمان هەلبژێرە، یان ڕاستەوخۆ پەنجەمۆرا خۆ دانە'}</div>
+      ${real ? (hasKey() ? '' : `<div class="k-demo" style="background:rgba(6,182,212,.1);border-color:rgba(6,182,212,.4)">${unlockForm()}</div>`) : `<div class="k-demo"><div style="font-weight:700;margin-bottom:8px;font-size:13px">🧪 دۆخێ نمایشێ: کارمەندەکی هەلبژێرە بۆ سیمولەیشنا پەنجەمۆرێ وی</div>
+      <div class="row" style="flex-wrap:nowrap"><select class="input" data-chg="kPick" style="background:#0c1630;color:#fff;border-color:rgba(255,255,255,.15)"><option value="">— کارمەند —</option>${enrolled.map((e) => `<option value="${e.id}" ${k.pick === e.id ? 'selected' : ''}>${esc(e.name)} (${esc(e.code)})</option>`).join('')}</select>
+      <button class="btn" style="background:transparent;color:#ddd6fe;border-color:rgba(167,139,250,.4)" data-act="kUnknown">پەنجەمۆرەکا نەناسراو</button></div></div>`}`;
+  } else if (k.phase === 'pin') {
+    const n = (k.pin || '').length, mode = k.mode && AC[k.mode];
+    center = `<div class="k-res" style="width:110px;height:110px;background:radial-gradient(circle,#6366f1,#4338ca);box-shadow:0 0 70px rgba(99,102,241,.55);font-size:44px">🔢</div>
+      <div class="k-title">ژمارا خۆ یا تایبەت بنڤیسە${mode ? ` — <span style="color:${mode.c}">«${T.actions[k.mode]}»</span>` : ''}</div>
+      <div class="pin-dots ${k.shake ? 'shake' : ''}">${Array.from({ length: Math.max(4, n) }, (_, i) => `<span class="${i < n ? 'on' : ''}"></span>`).join('')}</div>
+      <div class="pin-pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'].map((d) => d === 'del' ? `<button data-act="kPinKey" data-d="del" aria-label="ژێبرن">⌫</button>` : d === 'ok' ? `<button class="ok" data-act="kPinKey" data-d="ok" ${n < 4 ? 'disabled' : ''} aria-label="پشتڕاستکرن">✓</button>` : `<button class="num" data-act="kPinKey" data-d="${d}">${d}</button>`).join('')}</div>
+      <button class="btn ghost" style="margin-top:14px;color:#94a3b8;border:0" data-act="kCancel">هەلوەشاندن</button>`;
+  } else if (k.phase === 'choose') {
+    const e = empById(k.emp);
+    center = `<div class="k-avatar">${esc(e.name[0])}</div><div class="k-title">${esc(e.name)}</div>${k.xs ? `<div class="k-xs">⚡ <b>شێفتا زێدە</b><div>نوکە نە شێفتا تەیە — دێ وەکی شێفتا زێدە بهێتە تۆمارکرن: <b>${esc(k.xs.sh.name)}</b> <span class="num">${fmtT(k.xs.s)}–${fmtT(k.xs.e)}</span></div></div>` : ''}<div class="k-sub">${k.xs ? 'بۆ دەستپێکرنێ پشتڕاست بکە' : 'کردارەکێ هەلبژێرە'} — <span class="num" data-countdown="${k.until}">${Math.max(0, Math.ceil((k.until - Date.now()) / 1000))}</span></div>
+      <div class="k-tiles" style="max-width:560px;grid-template-columns:repeat(2,1fr)">${k.allowed.map((a) => `<button class="k-tile on" style="--c:${AC[a].c};--d:${AC[a].d}" data-act="kDo" data-a="${a}"><span class="k-tile-ic">${icon(AC[a].ic, 34)}</span><span class="k-tile-t">${k.xs && a === 'check_in' ? 'دەستپێکرنا شێفتا زێدە' : T.actions[a]}</span><span class="k-tile-s">${k.xs && a === 'check_in' ? esc(k.xs.sh.name) : AC[a].sub}</span></button>`).join('')}</div>
+      <button class="btn ghost" style="margin-top:18px;color:#94a3b8;border:0" data-act="kCancel">هەلوەشاندن</button>`;
+  } else if (k.phase === 'success') {
+    const e = empById(k.emp), r = k.r, m = k.m, c = AC[k.action], allow = r.ba * 60;
+    let info = '';
+    if (k.action === 'check_in') {
+      info = kInfo('شێفت', esc(shiftById(r.shift).name) + (r.xs ? ' ⚡' : '')) + kInfo('دەمێ شێفتی', `${fmtT(r.ss)}–${fmtT(r.se)}`) +
+        (r.xs ? kInfo('جۆر', 'شێفتا زێدە', '#fbbf24') : m.late ? kInfo('دەرەنگی', `${m.late} خولەک`, '#fbbf24') : kInfo('دۆخ', '✓ ل دەمێ خۆ', '#6ee7b7'));
+    } else if (k.action === 'break_start') {
+      const remain = Math.max(0, allow - (m.br - 0));
+      info = kInfo('پشوویا ڕێپێدای', `${r.ba}:00`) + kInfo('پشوویا تە یا ماوە', msTxt(remain), remain > 0 ? '#6ee7b7' : '#fb7185') +
+        (remain > 0 ? kInfo('دڤێت ڤەگەڕیی بەری', fmtT(k.at + remain * 1000), '#fbbf24') : kInfo('ئاگەهداری', 'پشوویا تە ب دووماهی هاتیە', '#fb7185'));
+    } else if (k.action === 'break_end') {
+      const b = r.breaks[r.breaks.length - 1], dur = (b.end - b.start) / 1000;
+      info = kInfo('ماوەیێ ڤێ پشوویێ', msTxt(dur)) + kInfo('سەرجەمێ پشوویێ', `${msTxt(m.br)} / ${r.ba}:00`) +
+        (m.extra ? kInfo('پشوویا زێدە', '+' + msTxt(m.extra), '#fbbf24') : kInfo('دۆخ', '✓ د ناڤ دەمی دا', '#6ee7b7'));
+    } else {
+      info = kInfo('دەمژمێرێن کاری', hm(m.worked), '#6ee7b7') + kInfo('سەرجەمێ پشوویێ', msTxt(m.br)) +
+        (r.xs ? kInfo('شێفتا زێدە', hm(m.ot) + ' ⚡', '#fbbf24') : m.ot ? kInfo('کاری زێدە', hm(m.ot), '#c4b5fd') : m.early ? kInfo('زوو چوون', `${m.early} خولەک`, '#fbbf24') : kInfo('دۆخ', '✓ دەوامەکا تەمام', '#6ee7b7'));
+    }
+    const warn = k.action === 'break_end' && m.extra ? `<div class="k-warn">⚠ پشوویا تە ${num(msTxt(m.extra))} خولەکان ژ دەمێ ڕێپێدای زێدەترە — بۆ بەڕێوەبەری هاتە ڕاگەهاندن و ل بەندا پەسەندکرنێ یە.</div>` : '';
+    center = `<div class="k-res" style="background:radial-gradient(circle,${c.c},${c.d});box-shadow:0 0 90px ${c.c}88">${icon(c.ic, 74, 2.4)}</div>
+      <div class="k-hello" style="color:${c.c}">${c.t}</div>
+      <div class="k-name">${esc(e.name)}</div><div class="k-msg">${c.msg}</div>
+      <div class="num k-time">${fmtTS(k.at)}</div>
+      ${r.xs ? `<div style="margin:8px 0">${xsBadge()}</div>` : ''}<div class="k-infos">${info}</div>${warn}
+      ${timeline(r, k.at)}
+      ${k.method === 'demo' ? `<div style="margin-top:12px">${badge('demo', 'تۆمارا تاقیکرنێ (نمایش)')}</div>` : k.method === 'pin' ? `<div style="margin-top:12px">${badge('pending', '🔢 ب ژمارا تایبەت هاتە تۆمارکرن')}</div>` : ''}`;
+  } else if (k.phase === 'error') {
+    const t1 = K_MSG[k.reason][0], t2 = k.detail ? esc(k.detail) : K_MSG[k.reason][1];
+    const r = k.emp && (openRec(k.emp) || st.records.filter((x) => x.emp === k.emp).sort((a, b) => b.in - a.in)[0]);
+    center = `<div class="k-res" style="background:radial-gradient(circle,#e11d48,#9f1239);box-shadow:0 0 80px rgba(225,29,72,.45)">${icon('M18 6 6 18M6 6l12 12', 74, 3)}</div>
+      ${k.emp ? `<div class="k-name">${esc(empById(k.emp).name)}</div>` : ''}<div style="font-size:28px;font-weight:800;color:#fda4af">${t1}</div><div class="k-sub">${t2}${k.last ? ` — دووماهیک تۆمار: ${num(fmtT(k.last))}` : ''}</div>
+      ${r && ['not_break', 'already_break', 'already_in', 'duplicate', 'already_completed'].includes(k.reason) ? timeline(r) : ''}
+      <div class="row" style="justify-content:center;gap:10px;margin-top:24px"><button class="btn" style="height:48px;padding:0 30px;background:transparent;color:#fff;border-color:rgba(255,255,255,.25)" data-act="kCancel">دووبارە هەول بدە</button>
+      ${pinOn() && ['unknown', 'timeout', 'lowq', 'device', 'bad_pin'].includes(k.reason) ? `<button class="btn" style="height:48px;padding:0 24px;background:rgba(99,102,241,.2);color:#c7d2fe;border-color:rgba(129,140,248,.5)" data-act="kPin">🔢 ژمارا خۆ بنڤیسە</button>` : ''}</div>`;
+  }
+  return `<div class="kiosk"><div class="k-blob b1"></div><div class="k-blob b2"></div><div class="k-blob b3"></div>
+    <div class="k-top"><div class="row" style="gap:12px"><div class="logo" style="width:52px;height:52px">${icon(FP, 28)}</div><div><b style="font-size:18px">${esc(st.settings.company)}</b><div class="small" style="color:#94a3b8">سیستەمێ ئامادەبوونا کارمەندان ب پەنجەمۆر</div><div style="margin-top:6px">${devTag('', true)}</div></div></div>
+    <div class="row" style="gap:14px"><div style="text-align:center"><div class="k-clock num" data-clock>${fmtTS(Date.now())}</div><div class="small" style="color:#94a3b8">${T.weekdays[isoWd(dk(now))]} · <span class="num">${dk(now)}</span></div></div>
+    <div class="col" style="display:flex;flex-direction:column;gap:6px"><button class="btn sm ghost" style="color:#94a3b8;border-color:rgba(255,255,255,.1)" data-act="fullscreen" title="Full screen">⛶</button><a class="btn sm ghost" style="color:#94a3b8;border-color:rgba(255,255,255,.1)" href="#/dashboard">✕</a></div></div></div>
+    <div class="k-center">${center}</div>
+    <div class="k-shifts">${st.shifts.map((s) => `<span><span class="dot" style="background:${s.color}"></span> ${esc(s.name)} <span class="num">${s.start}–${shiftEnd(s)}</span></span>`).join('')}
+      <span>👥 ل سەر کاری: <b class="num">${open.length - onBreak}</b></span><span>☕ ل پشوویێ: <b class="num">${onBreak}</b></span>${real ? `<span style="color:#67e8f9">● ${devName()}</span>` : `<span style="color:#6ee7b7">● سکانەرێ نمایشی (DEMO)</span>`}</div></div>`;
+}
+function kSet(state, ms) {
+  clearTimeout(kTimer); Object.assign(ui.kiosk, state); render();
+  if (ms) kTimer = setTimeout(() => { ui.kiosk = { phase: 'idle', pick: ui.kiosk.pick, mode: null }; render(); }, ms);
+}
+function kScan(unknown) {
+  if (isReal()) return kScanReal();
+  const k = ui.kiosk;
+  if (!unknown && !k.pick) { toast('سەرەتا کارمەندەکی هەلبژێرە (دۆخێ نمایشێ)', 'err'); return; }
+  clearTimeout(kModeTimer);
+  kSet({ phase: 'scanning' });
+  setTimeout(() => {
+    if (unknown) return kUnknownFinger();
+    kResolve(empById(k.pick), 'demo');
+  }, 1100);
+}
+function kUnknownFinger() {
+  audit('kiosk.no_match', 'پەنجەمۆرەکا نەناسراو'); notify('پەنجەمۆرەکا نەناسراو ل کیۆسکێ هاتە خواندن', 'info'); save(); beep(false);
+  kSet({ phase: 'error', reason: 'unknown', emp: null, last: null, detail: null }, 5000);
+}
+async function kScanReal() {
+  const k = ui.kiosk;
+  if (k.phase === 'scanning') return;
+  if (!hasKey()) { toast('سەرەتا پەیڤا نهێنی بنڤیسە بۆ ڤەکرنا پەنجەمۆران', 'err'); return; }
+  clearTimeout(kModeTimer); clearTimeout(kTimer);
+  kSet({ phase: 'scanning', detail: null });
+  let cap = null, hit = null;
+  try {
+    cap = await sgCapture();
+    if (cap.q < +dev().q) { beep(false); return kSet({ phase: 'error', reason: 'lowq', emp: null, last: null, detail: null }, 5000); }
+    hit = await sgIdentify(cap);
+  } catch (err) {
+    if (ui.kiosk.phase !== 'scanning') return;
+    beep(false);
+    if (err.code === 54) return kSet({ phase: 'error', reason: 'timeout', emp: null, last: null, detail: null }, 4000);
+    audit('device.error', err.message); save();
+    return kSet({ phase: 'error', reason: 'device', emp: null, last: null, detail: err.message }, 8000);
+  } finally { cap = null; }
+  if (ui.kiosk.phase !== 'scanning') return;
+  if (!hit) return kUnknownFinger();
+  kResolve(hit.e, 'fingerprint');
+}
+function kPinOpen() {
+  if (!pinOn()) return;
+  if ((st.pinLock || 0) > Date.now()) { beep(false); return kSet({ phase: 'error', reason: 'pin_locked', emp: null, last: null, detail: null }, 6000); }
+  clearTimeout(kModeTimer);
+  kSet({ phase: 'pin', pin: '', shake: false }, 30000);
+}
+function kPinKey(d) {
+  const k = ui.kiosk; if (k.phase !== 'pin') return;
+  if (d === 'del') k.pin = (k.pin || '').slice(0, -1);
+  else if (d === 'ok') return kPinSubmit();
+  else if ((k.pin || '').length < 8) k.pin = (k.pin || '') + d;
+  k.shake = false; kSet({}, 30000);
+}
+function kPinSubmit() {
+  const k = ui.kiosk, pin = k.pin || '';
+  if (!pinOk(pin)) return;
+  const e = st.employees.find((x) => x.pinH && x.pinH === pinHash(x.id, pin));
+  k.pin = '';
+  if (!e) {
+    st.pinFails = (st.pinFails || 0) + 1;
+    audit('kiosk.pin_fail', `ژمارا تایبەت یا خەلەت (${st.pinFails})`);
+    if (st.pinFails >= 5) { st.pinFails = 0; st.pinLock = Date.now() + 60000; notify('٥ هەولێن خەلەت یێن ژمارا تایبەت ل کیۆسکێ — بۆ خولەکەکێ هاتە ڕاگرتن'); save(); beep(false); return kSet({ phase: 'error', reason: 'pin_locked', emp: null, last: null, detail: null }, 6000); }
+    save(); beep(false); return kSet({ phase: 'error', reason: 'bad_pin', emp: null, last: null, detail: null }, 5000);
+  }
+  st.pinFails = 0; save();
+  kResolve(e, 'pin');
+}
+function kResolve(e, method) {
+  const k = ui.kiosk, s = empState(e);
+  if (s.reason) { beep(false); return kSet({ phase: 'error', reason: s.reason, emp: e.id, last: s.last || null, detail: null }, 6000); }
+  const mode = k.mode;
+  if (mode) {
+    if (s.allowed.includes(mode) && !(s.inst && s.inst.xs)) return kDo(e.id, mode, method);
+    if (s.allowed.includes(mode)) return kSet({ phase: 'choose', emp: e.id, method, allowed: s.allowed, xs: s.inst, until: Date.now() + 15000 }, 15000);
+    const onB = s.rec && s.rec.breaks.some((b) => !b.end);
+    const reason = !s.rec ? 'not_in' : mode === 'check_in' ? 'already_in' : mode === 'break_start' && onB ? 'already_break' : 'not_break';
+    beep(false); return kSet({ phase: 'error', reason, emp: e.id, last: null, detail: null }, 6000);
+  }
+  if (s.inst && s.inst.xs) return kSet({ phase: 'choose', emp: e.id, method, allowed: s.allowed, xs: s.inst, until: Date.now() + 15000 }, 15000);
+  if (s.allowed.length === 1) return kDo(e.id, s.allowed[0], method);
+  kSet({ phase: 'choose', xs: null, emp: e.id, method, allowed: s.allowed, until: Date.now() + 12000 }, 12000);
+}
+function kDo(eid, action, method = 'demo') {
+  try { const e = empById(eid); const { r, m } = punch(e, action, method); beep(true); kSet({ phase: 'success', emp: eid, action, method, r, m, at: Date.now(), mode: null }, 7000); }
+  catch (err) { beep(false); kSet({ phase: 'error', reason: 'duplicate', emp: eid, detail: null }, 4000); }
+}
+
+/* ---------- cloud sync (online version on Cloudflare) ----------
+   Every employee, record, notification, … is one small JSON document. Each device sends the documents it
+   changed since the last sync and pulls what other devices changed (last writer wins per document).
+   Data stays in this browser too, so the kiosk keeps working when the internet drops and catches up later. */
+const CLOUD = { on: localStorage.getItem('fap-cloud') === '1', token: localStorage.getItem('fap-token') || '', state: 'off', last: 0, busy: false, again: false, t: null, err: '' };
+const SEP = '\u0001', LOCAL_ONLY = ['dev', 'auth2', 'auth'];
+const hh = (str) => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36); };
+function toDocs(s) {
+  const m = new Map(), put = (k, id, d) => m.set(k + SEP + id, JSON.stringify(d));
+  s.employees.forEach((e) => put('emp', e.id, e)); s.records.forEach((r) => put('rec', r.id, r));
+  s.notifs.forEach((n) => put('notif', n.id, n)); s.audit.forEach((a) => a.id && put('audit', a.id, a));
+  s.shifts.forEach((x, i) => put('shift', x.id, { ...x, o: i }));
+  put('doc', 'settings', s.settings); put('doc', 'lastScan', s.lastScan || {}); put('doc', 'salaryOk', s.salaryOk || {});
+  put('doc', 'misc', { seq: s.seq, pinFails: s.pinFails || 0, pinLock: s.pinLock || 0 });
+  put('doc', 'fp', { fpSalt: s.fpSalt || null, fpCheck: s.fpCheck || null });
+  return m;
+}
+function fromDocs(m, local) {
+  const s = Object.assign(defaults(), { employees: [], records: [], notifs: [], audit: [], shifts: [] });
+  for (const [key, j] of m) {
+    const i = key.indexOf(SEP), k = key.slice(0, i), id = key.slice(i + 1), d = JSON.parse(j);
+    if (k === 'emp') s.employees.push(d); else if (k === 'rec') s.records.push(d); else if (k === 'notif') s.notifs.push(d);
+    else if (k === 'audit') s.audit.push(d); else if (k === 'shift') s.shifts.push(d);
+    else if (id === 'settings') s.settings = { ...s.settings, ...d }; else if (id === 'lastScan') s.lastScan = d; else if (id === 'salaryOk') s.salaryOk = d;
+    else if (id === 'misc') Object.assign(s, d); else if (id === 'fp') { if (d.fpSalt) s.fpSalt = d.fpSalt; if (d.fpCheck) s.fpCheck = d.fpCheck; }
+  }
+  if (!s.shifts.length) s.shifts = defaults().shifts; else { s.shifts.sort((a, b) => (a.o || 0) - (b.o || 0)); s.shifts.forEach((x) => delete x.o); }
+  s.employees.sort((a, b) => String(a.code).localeCompare(String(b.code), 'en', { numeric: true }));
+  s.records.sort((a, b) => a.in - b.in); s.notifs.sort((a, b) => b.t - a.t); s.audit.sort((a, b) => b.t - a.t);
+  if (s.notifs.length > 100) s.notifs.length = 100; if (s.audit.length > 500) s.audit.length = 500;
+  for (const k of LOCAL_ONLY) if (local && local[k] !== undefined) s[k] = local[k];
+  s.flexV = 1;
+  return s;
+}
+const syncLoad = () => { try { return JSON.parse(localStorage.getItem('fap-sync')) || { cursor: 0, base: {} }; } catch { return { cursor: 0, base: {} }; } };
+const syncSave = (S) => localStorage.setItem('fap-sync', JSON.stringify(S));
+async function api(path, data, auth = true) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch(path, { method: data ? 'POST' : 'GET', cache: 'no-store', signal: ctl.signal, headers: { 'Content-Type': 'application/json', ...(auth && CLOUD.token ? { Authorization: 'Bearer ' + CLOUD.token } : {}) }, body: data ? JSON.stringify(data) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(j.msg || 'هەلەیا سێرڤەری'), { status: r.status, code: j.error });
+    return j;
+  } catch (e) { if (!e.status) e.net = true; throw e; } finally { clearTimeout(to); }
+}
+function setSync(state, err = '') {
+  CLOUD.state = state; CLOUD.err = err; if (state === 'ok') CLOUD.last = Date.now();
+  $$('[data-sync]').forEach((el) => { el.className = 'sync-pill s-' + state; el.innerHTML = syncTxt(); el.title = err || ''; });
+}
+const syncTxt = () => ({ ok: `<i></i>ئۆنلاین <span class="num">${CLOUD.last ? fmtT(CLOUD.last) : ''}</span>`, busy: '<i></i>هاوکاتکرن…', off: '<i></i>ئۆفلاین — داتا ل ڤێرە دهێنە پاراستن', err: '<i></i>هەلە د هاوکاتکرنێ دا' })[CLOUD.state] || '';
+function cloudSoon(ms = 700) { clearTimeout(CLOUD.t); CLOUD.t = setTimeout(cloudSync, ms); }
+async function cloudSync() {
+  if (!CLOUD.on || !CLOUD.token) return;
+  if (CLOUD.busy) { CLOUD.again = true; return; }
+  CLOUD.busy = true; setSync('busy');
+  try {
+    const S = syncLoad(), cur = toDocs(st), changes = [], rows = [];
+    for (const [key, j] of cur) { const h = hh(j); if (S.base[key] !== h) changes.push([key, h, j]); }
+    for (const key of Object.keys(S.base)) if (!cur.has(key)) { const k = key.slice(0, key.indexOf(SEP)); if (k === 'audit' || k === 'notif') delete S.base[key]; else changes.push([key, null, null]); }
+    let more = true;
+    while (changes.length || more) {
+      const chunk = changes.splice(0, 150);
+      const res = await api('/api/sync', { since: S.cursor, changes: chunk.map(([key, , j]) => { const i = key.indexOf(SEP); return { k: key.slice(0, i), id: key.slice(i + 1), d: j == null ? null : JSON.parse(j) }; }) });
+      for (const [key, h] of chunk) { if (h == null) delete S.base[key]; else S.base[key] = h; }
+      rows.push(...res.rows); S.cursor = res.cursor; more = res.more;
+    }
+    let changed = false;
+    if (rows.length) {
+      const live = toDocs(st);
+      for (const r of rows) {
+        const key = r.k + SEP + r.id, lj = live.get(key);
+        if ((lj === undefined ? undefined : hh(lj)) !== S.base[key]) continue; // changed here meanwhile — ours goes out next time
+        if (r.d == null) { if (live.delete(key)) changed = true; delete S.base[key]; }
+        else { const j = JSON.stringify(r.d); if (lj !== j) { live.set(key, j); changed = true; } S.base[key] = hh(j); }
+      }
+      if (changed) { st = fromDocs(live, st); localStorage.setItem(KEY, JSON.stringify(st)); }
+    }
+    syncSave(S); setSync('ok');
+    if (changed) cloudRender();
+  } catch (e) {
+    if (e.status === 401) { cloudSignedOut(); return; }
+    setSync(e.net ? 'off' : 'err', e.message);
+  } finally {
+    CLOUD.busy = false;
+    if (CLOUD.again) { CLOUD.again = false; cloudSoon(300); }
+  }
+}
+function cloudRender() {
+  const busy = $('#modal').classList.contains('on') || ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName);
+  if (busy) { CLOUD.pendingRender = true; return; }
+  if (route() === 'kiosk' && ui.kiosk.phase !== 'idle') return;
+  CLOUD.pendingRender = false; render();
+}
+async function cloudFirst() { // first sync on this device: take the cloud data if there is any, otherwise upload ours
+  const S = syncLoad(); if (S.cursor) return cloudSync();
+  setSync('busy');
+  const rows = []; let since = 0, more = true;
+  while (more) { const r = await api('/api/sync', { since, changes: [] }); rows.push(...r.rows); since = r.cursor; more = r.more; }
+  if (rows.some((r) => r.k === 'emp' || r.k === 'rec')) {
+    const live = new Map(), base = {};
+    for (const r of rows) if (r.d != null) { const j = JSON.stringify(r.d); live.set(r.k + SEP + r.id, j); base[r.k + SEP + r.id] = hh(j); }
+    st = fromDocs(live, st); localStorage.setItem(KEY, JSON.stringify(st)); syncSave({ cursor: since, base });
+    setSync('ok');
+  } else { syncSave({ cursor: since, base: {} }); await cloudSync(); }
+}
+function cloudSignedOut() {
+  CLOUD.token = ''; localStorage.removeItem('fap-token'); sessionStorage.removeItem('fap-auth'); sessionStorage.removeItem('fap-k');
+  setSync('off'); render(); toast('دەمێ چوونەژوورێ ب دووماهی هات — دیسان بچە ژوور', 'err');
+}
+async function cloudBoot() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  try {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 4000);
+    const r = await fetch('api/health', { cache: 'no-store', signal: ctl.signal }); clearTimeout(to);
+    const j = r.ok ? await r.json() : null;
+    if (j && j.app === 'fap') { CLOUD.on = true; localStorage.setItem('fap-cloud', '1'); }
+  } catch { if (CLOUD.on) setSync('off'); }
+  if (!CLOUD.on) return;
+  if (CLOUD.token && !sessionStorage.getItem('fap-auth')) sessionStorage.setItem('fap-auth', '1');
+  render();
+  if (CLOUD.token) { try { await cloudFirst(); } catch (e) { if (e.status === 401) cloudSignedOut(); else setSync(e.net ? 'off' : 'err', e.message); } }
+  setInterval(() => { if (document.visibilityState === 'visible') cloudSync(); }, 10000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cloudSync(); });
+  window.addEventListener('online', () => cloudSync());
+}
+function firstPwView() {
+  return `<div class="login"><div class="card"><div style="text-align:center;margin-bottom:14px"><div class="logo" style="width:60px;height:60px;margin:0 auto 10px">🔐</div>
+    <h2 style="margin:0 0 6px">پەیڤەکا نهێنی یا نوی دابنێ</h2><div class="muted small">سیستەم نوکە ئۆنلاینە و ژ هەمی جهان دهێتە ڤەکرن. بۆ پاراستنێ، پەیڤا نهێنی یا دەستپێکێ بگوهۆڕە.</div></div>
+    <form data-form="firstPw" class="grid">
+      <label class="f"><span>پەیڤا نهێنی یا نوی (کێمتر نە ژ ٨ پیتان)</span><input class="input" type="password" name="pw" minlength="8" required autocomplete="new-password" style="direction:ltr"></label>
+      <label class="f"><span>دووبارە بنڤیسە</span><input class="input" type="password" name="pw2" minlength="8" required autocomplete="new-password" style="direction:ltr"></label>
+      <button class="btn p" style="height:46px;justify-content:center">پاشەکەفتکرن و بەردەوامبوون</button></form></div></div>`;
+}
+
+/* ---------- login ---------- */
+// Only a SHA-256 hash of the login is stored here, never the password itself.
+// NOTE: this is a single-file browser app — the check runs in the browser, so it keeps
+// casual visitors out but is not server-grade security (that needs the full server version).
+const DEFAULT_USER = 'aras';
+const DEFAULT_HASH = '3b90f4c8ed410e7a3ed5ac26bf0ac6d4fa24c2ea0fede331aea609d0c11b5502';
+function sha256(str) {
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const bytes = new TextEncoder().encode(str), len = bytes.length, total = ((len + 9 + 63) >> 6) << 6, m = new Uint8Array(total);
+  m.set(bytes); m[len] = 0x80; const bits = len * 8; for (let i = 0; i < 8; i++) m[total - 1 - i] = (bits / 2 ** (8 * i)) & 0xff;
+  let H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  const w = new Uint32Array(64), r = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let o = 0; o < total; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = (m[o + 4 * i] << 24) | (m[o + 4 * i + 1] << 16) | (m[o + 4 * i + 2] << 8) | m[o + 4 * i + 3];
+    for (let i = 16; i < 64; i++) { const s0 = r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0; }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0, t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    H = H.map((x, i) => (x + [a, b, c, d, e, f, g, h][i]) | 0);
+  }
+  return H.map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+const hash = async (s) => sha256('fap:' + s);
+const creds = () => st.auth2 || { user: DEFAULT_USER, h: DEFAULT_HASH };
+const checkLogin = (user, pw) => { const c = creds(); return user === c.user && sha256(`fap:${user}:${pw}`) === c.h; };
+function loginView() {
+  return `<div class="login"><div class="card"><div style="text-align:center;margin-bottom:18px"><div class="logo" style="width:64px;height:64px;margin:0 auto 10px">${icon(FP, 34)}</div>
+    <h2 style="margin:0">Fingerprint Attendance Pro</h2><div class="muted">سیستەمێ ئامادەبوونا کارمەندان ب پەنجەمۆر</div><div style="margin-top:14px">${devTag('', true)}</div></div>
+    <form data-form="login" class="grid">
+      <label class="f"><span>ناڤێ بکارئینەری</span><input class="input" name="user" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus style="direction:ltr;text-align:right"></label>
+      <label class="f"><span>پەیڤا نهێنی</span><input class="input" type="password" name="pw" autocomplete="current-password" required style="direction:ltr;text-align:right"></label>
+      <button class="btn p" style="height:46px;justify-content:center">چوونەژوور</button>
+      <p class="small muted" style="margin:0;text-align:center">${isReal() ? 'ئامێرێ پەنجەمۆرێ: ' + devName() : T.demo}<br>${CLOUD.on ? '☁️ ئۆنلاین — داتا ل هەمی ئامێران وەکهەڤن' : 'داتا تنێ د ڤی وێبگەڕی دا پاشەکەفت دبن.'}</p></form></div></div>`;
+}
+
+/* ---------- render ---------- */
+function render() {
+  const r = route();
+  if (!sessionStorage.getItem('fap-auth')) { $('#app').innerHTML = loginView(); return; }
+  if (ui.mustChange) { $('#app').innerHTML = firstPwView(); return; }
+  if (r === 'kiosk') { $('#app').innerHTML = kiosk(); return; }
+  const page = P[r] ? r : 'dashboard';
+  $('#app').innerHTML = layout(page, P[page]());
+  if (page === 'employees') applyEmpFilter();
+}
+function applyEmpFilter() {
+  const q = ($('#empQ')?.value || '').toLowerCase().trim(), s = $('#empS')?.value, a = $('#empA')?.value;
+  $$('tr[data-row]').forEach((tr) => { tr.style.display = (!q || tr.dataset.text.includes(q)) && (!s || tr.dataset.shift === s) && (!a || tr.dataset.status === a) ? '' : 'none'; });
+}
+function downloadFile(name, content, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+
+/* ---------- real enrolment (SecuGen) ---------- */
+async function enrollReal(e) {
+  const d = dev(), f = ui.enrollFinger, key = await tplKey();
+  if (!key) { toast('سەرەتا پەیڤا نهێنی بنڤیسە بۆ ڤەکرنا پەنجەمۆران', 'err'); return; }
+  const say = (msg) => { ui.enrollMsg = msg; if (route() === 'enroll') render(); };
+  ui.enrolling = true; ui.enrollStep = 0; say('');
+  let caps = [], tries = 0;
+  try {
+    while (caps.length < 3) {
+      if (++tries > 8) throw new Error('گەلەک هەولدان سەرنەکەفتن — تبلێ پاقژ بکە و دووبارە دەستپێبکە');
+      let c;
+      try { c = await sgCapture(); } catch (err) { if (err.code === 54) { say('تبل نەهاتە دانان — دووبارە دانە سەر ئامێری'); continue; } throw err; }
+      if (c.q < d.eq) { say(`کوالیتی کێمە (${c.q}/${d.eq}) — تبلێ ب تەمامی دانە`); continue; }
+      if (caps.length && (await sgScore(caps[0].tpl, c.tpl)) < d.thr) { say('ئەڤ نموونە ل گەل یا ئێکێ ناگونجیت — هەمان تبلێ دانە'); continue; }
+      caps.push(c); ui.enrollStep = caps.length; say(caps.length < 3 ? 'باشە — تبلێ هەلگرە و دووبارە دانە' : 'پشکنین...');
+    }
+    const best = caps.slice().sort((a, b) => b.q - a.q)[0];
+    const hit = await sgIdentify(best);
+    if (hit && !(hit.e.id === e.id && hit.f === f)) throw new Error(hit.e.id === e.id ? `ئەڤ تبلە بەری نوکە وەک «${T.fingers[hit.f]}» هاتیە تۆمارکرن` : `ئەڤ پەنجەمۆرە بەری نوکە بۆ «${hit.e.name}» هاتیە تۆمارکرن`);
+    const sealed = await seal(key, best.tpl, aad(e.id, f));
+    e.tpl = (e.tpl || []).filter((t) => t.f !== f); e.tpl.push({ f, ...sealed, q: best.q, at: Date.now() });
+    audit('fingerprint.enroll', `${e.name} — ${T.fingers[f]} (${devName()}، کوالیتی ${best.q})`); save();
+    ui.enrollMsg = ''; toast('پەنجەمۆر هاتە تۆمارکرن', 'ok');
+  } catch (err) {
+    ui.enrollStep = 0; ui.enrollMsg = '✗ ' + err.message; toast(err.message, 'err');
+  } finally { caps = []; ui.enrolling = false; if (route() === 'enroll') render(); }
+}
+
+/* ---------- actions ---------- */
+const A = {
+  closeModal, navClick: () => { ui.sideOpen = false; ui.notifOpen = false; },
+  toggleSide: () => { ui.sideOpen = !ui.sideOpen; render(); },
+  toggleNotif: () => { ui.notifOpen = !ui.notifOpen; render(); },
+  readAll: () => { st.notifs.forEach((n) => (n.read = true)); save(); render(); },
+  theme: () => { const l = document.documentElement.classList.toggle('light'); localStorage.setItem('fap-theme', l ? 'light' : 'dark'); render(); },
+  syncNow: () => { cloudSync(); },
+  logout: (el, ev) => { ev.preventDefault(); if (CLOUD.on && CLOUD.token) { api('/api/logout', {}).catch(() => {}); CLOUD.token = ''; localStorage.removeItem('fap-token'); sessionStorage.removeItem('fap-k'); } sessionStorage.removeItem('fap-auth'); audit('auth.logout', creds().user); save(); location.hash = '#/dashboard'; render(); },
+  empNew: () => openModal(empForm()),
+  empEdit: (el) => openModal(empForm(empById(el.dataset.id))),
+  empView: (el) => openModal(empDetail(empById(el.dataset.id)), true),
+  empToggle: (el) => { const e = empById(el.dataset.id); e.active = !e.active; audit('employee.status', `${e.name}: ${e.active ? 'چالاک' : 'نەچالاک'}`); save(); render(); toast('هاتە گوهۆڕین', 'ok'); },
+  empDelete: (el) => { const e = empById(el.dataset.id); if (!confirm(`ئەرێ تو پشتڕاستی دێ «${e.name}» و هەمی تۆمارێن وی ژێبەی؟ ئەڤ کارە ناهێتە زڤڕاندن.`)) return;
+    st.employees = st.employees.filter((x) => x.id !== e.id); st.records = st.records.filter((r) => r.emp !== e.id); audit('employee.delete', `${e.name} (${e.code})`); save(); render(); toast('کارمەند هاتە ژێبرن', 'ok'); },
+  enrollPick: (el) => { if (ui.enrolling) return; ui.enrollEmp = el.dataset.id; ui.enrollStep = 0; ui.enrollMsg = ''; render(); },
+  fingerPick: (el) => { if (ui.enrolling) return; ui.enrollFinger = +el.dataset.f; render(); },
+  enrollStart: () => {
+    const e = empById(ui.enrollEmp); if (!e || ui.enrolling) return;
+    if (isReal()) return enrollReal(e);
+    ui.enrollMsg = '';
+    ui.enrolling = true; ui.enrollStep = 0; render();
+    const step = () => {
+      ui.enrollStep++;
+      if (ui.enrollStep >= 3) { ui.enrolling = false; if (!e.fp.includes(ui.enrollFinger)) e.fp.push(ui.enrollFinger); audit('fingerprint.enroll', `${e.name} — ${T.fingers[ui.enrollFinger]} (نمایش)`); save(); toast('پەنجەمۆر هاتە تۆمارکرن (نمایش)', 'ok'); }
+      render(); if (ui.enrolling) setTimeout(step, 1100);
+    };
+    setTimeout(step, 1100);
+  },
+  fpClear: (el) => { const e = empById(el.dataset.id); if (!confirm('ژێبرنا هەمی پەنجەمۆرێن ڤی کارمەندی؟')) return; if (isReal()) e.tpl = []; else e.fp = []; audit('fingerprint.revoke', e.name); save(); render(); },
+  attTab: (el) => { ui.attTab = el.dataset.t; render(); },
+  manualPunch: () => {
+    openModal(modalHead('تۆمارکرنا دەستی') + `<form class="card-b grid" data-form="manualPunch">
+      <div class="alert warn small">تۆمارا دەستی ب ناڤێ بەڕێوەبەری و هەگەرێ د تۆمارا چالاکیان دا دهێتە پاشەکەفتکرن.</div>
+      <label class="f"><span>کارمەند</span><select class="input" name="emp" data-chg="mpEmp" required><option value="">—</option>${st.employees.filter((e) => e.active).map((e) => `<option value="${e.id}">${esc(e.name)} (${esc(e.code)})</option>`).join('')}</select></label>
+      <label class="f"><span>کردار</span><select class="input" name="action" id="mpAct" required><option value="">— سەرەتا کارمەندەکی هەلبژێرە —</option></select></label>
+      <label class="f"><span>هەگەر *</span><input class="input" name="note" required minlength="3"></label>
+      <div class="row"><button class="btn p">تۆمارکرن</button><button type="button" class="btn" data-act="closeModal">هەلوەشاندن</button></div></form>`);
+  },
+  recEdit: (el) => {
+    const r = st.records.find((x) => x.id === el.dataset.id), e = empById(r.emp);
+    openModal(modalHead(`دەستکاریا تۆمارێ — ${esc(e.name)} <span class="num small muted">${r.date}</span>`) + `<form class="card-b grid g2" data-form="recSave" data-id="${r.id}">
+      <label class="f"><span>🟢 هاتنا کاری</span><input class="input" type="datetime-local" name="in" value="${toLocalInput(r.in)}" required></label>
+      ${r.breaks.map((b, i) => `<label class="f"><span>☕ چوونا پشوویێ ${r.breaks.length > 1 ? i + 1 : ''}</span><input class="input" type="datetime-local" name="bs${i}" value="${toLocalInput(b.start)}" required></label>
+      <label class="f"><span>↩ هاتنا ژ پشوویێ ${r.breaks.length > 1 ? i + 1 : ''}</span><input class="input" type="datetime-local" name="be${i}" value="${b.end ? toLocalInput(b.end) : ''}"></label>`).join('')}
+      <label class="f"><span>🏠 چوونا مالێ</span><input class="input" type="datetime-local" name="out" value="${r.out ? toLocalInput(r.out) : ''}"></label>
+      <label class="f" style="grid-column:1/-1"><span>هەگەرا دەستکاریێ *</span><input class="input" name="note" required minlength="3"></label>
+      <div class="small muted" style="grid-column:1/-1">شێفت: ${esc(shiftById(r.shift).name)} (${num(fmtDT(r.ss))} → ${num(fmtDT(r.se))})</div>
+      <div class="row" style="grid-column:1/-1"><button class="btn p">پاشەکەفتکرن</button><button type="button" class="btn d" data-act="recDelete" data-id="${r.id}">ژێبرنا تۆمارێ</button><button type="button" class="btn" data-act="closeModal">هەلوەشاندن</button></div></form>`);
+  },
+  recDelete: (el) => { if (!confirm('ژێبرنا ڤی تۆمارێ؟')) return; const r = st.records.find((x) => x.id === el.dataset.id); st.records = st.records.filter((x) => x !== r); audit('attendance.delete', `${empById(r.emp)?.name} — ${r.date}`); save(); closeModal(); render(); },
+  review: (el) => { const r = st.records.find((x) => x.id === el.dataset.id); r[el.dataset.k] = el.dataset.v; audit('review.' + el.dataset.k, `${empById(r.emp)?.name} — ${r.date}: ${T.review[el.dataset.v]}`); save(); render(); toast(T.review[el.dataset.v], 'ok'); },
+  repType: (el) => { ui.repType = el.dataset.t; ui.repSort = null; render(); },
+  repSort: (el) => { const c = el.dataset.c, o = ui.repSort || {}; ui.repSort = { c, d: o.c === c ? !o.d : false }; render(); },
+  repQuick: (el) => { ui[el.dataset.k] = el.dataset.v; render(); },
+  xls: () => { const rep = buildReport(), S = repStats(repRaw()), [f, to] = repRange();
+    const td = (v, st = '') => `<td style="border:1px solid #cbd5e1;padding:4px 8px;${st}">${esc(v ?? '')}</td>`;
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Report</x:Name><x:WorksheetOptions><x:DisplayRightToLeft/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body dir="rtl"><table>
+      <tr><td colspan="${rep.cols.length}" style="font-size:18px;font-weight:bold;background:#0b1b33;color:#fff;padding:8px">${esc(st.settings.company)} — ${esc(rep.title)}</td></tr>
+      <tr><td colspan="${rep.cols.length}" style="color:#475569">${esc(rep.sub)} · ${f === to ? f : f + ' → ' + to} · ${fmtDT(Date.now())}</td></tr>
+      <tr><td colspan="${rep.cols.length}" style="color:#0f172a">ڕێژا ئامادەبوونێ: ${S.rate}% · ئامادە: ${S.present} · دەرەنگ: ${S.late} (${S.lateMin} خ) · نەئامادە: ${S.absent} · کار: ${hm(S.worked)} · کاری زێدە: ${hm(S.ot)}</td></tr><tr></tr>
+      <tr>${rep.cols.map(([, l]) => `<th style="background:#0e7490;color:#fff;border:1px solid #cbd5e1;padding:6px 8px">${esc(l)}</th>`).join('')}</tr>
+      ${rep.rows.map((r, i) => `<tr>${rep.cols.map(([c]) => td(c === 'status' ? T.status[r[c]] : r[c], (i % 2 ? 'background:#f1f5f9;' : '') + (/^[\d:]/.test(String(r[c])) ? "mso-number-format:'\\@';" : ''))).join('')}</tr>`).join('')}
+      <tr></tr><tr><td colspan="${rep.cols.length}" style="color:#64748b">Fingerprint Attendance Pro — aras developer</td></tr></table></body></html>`;
+    downloadFile(`report-${ui.repType}-${f}${f === to ? '' : '_' + to}.xls`, '﻿' + html, 'application/vnd.ms-excel;charset=utf-8'); audit('report.export', rep.title + ' (Excel)'); save(); toast('Excel هاتە داگرتن', 'ok'); },
+  printReport: () => window.print(),
+  csv: () => { const rep = buildReport(); const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [q(rep.title + ' — ' + rep.sub), rep.cols.map(([, l]) => q(l)).join(','), ...rep.rows.map((r) => rep.cols.map(([c]) => q(c === 'status' ? T.status[r[c]] : r[c])).join(','))];
+    downloadFile(`report-${ui.repType}-${ui.repType === 'daily' || ui.repType === 'weekly' ? ui.repDate : ui.repMonth}.csv`, '﻿' + lines.join('\r\n'), 'text/csv;charset=utf-8'); audit('report.export', rep.title); save(); },
+  slip: (el) => { const e = empById(el.dataset.id), M = ui.salMonth, s = salaryCalc(e, M);
+    openModal(modalHead('پسوولا مووچەی') + `<div class="card-b"><div class="row" style="justify-content:space-between"><div><b>${esc(st.settings.company)}</b><div class="muted small">پسوولا مووچەی — ${num(M)}</div></div><div style="text-align:end"><b>${esc(e.name)}</b><div class="num small muted">${esc(e.code)}</div></div></div><hr style="border-color:var(--line)">
+      <table class="tbl"><tbody><tr><td>مووچێ بنەڕەت</td><td>${money(e.salary)}</td></tr><tr><td>ڕۆژێن ئامادە / خشتەکری</td><td class="num">${s.present}/${s.sched}</td></tr>
+      ${s.lines.map((l) => `<tr><td>${esc(l.label)} ${l.ok ? badge('approved', 'پەسەندکری') : badge('pending', 'نەپەسەندکری — ناهێتە هژمارتن')}</td><td class="num">${l.amount < 0 ? '−' : '+'}${Math.round(Math.abs(l.amount)).toLocaleString('en-US')}</td></tr>`).join('')}
+      <tr><td><b>مووچێ پاقژ</b></td><td><b>${money(s.net)}</b></td></tr></tbody></table>
+      <div class="row" style="justify-content:space-between;margin-top:40px"><span class="muted">واژۆیا بەڕێوەبەری: ____________</span><span class="muted">واژۆیا کارمەندی: ____________</span></div>
+      <div class="row no-print" style="margin-top:16px"><button class="btn p" data-act="printSlip">🖨 چاپکرن</button></div></div>`); },
+  printSlip: () => { document.body.classList.add('print-modal'); window.print(); document.body.classList.remove('print-modal'); },
+  backup: () => { downloadFile(`fap-backup-${today()}.json`, JSON.stringify({ ...st, auth: undefined, auth2: undefined }, null, 1), 'application/json'); audit('backup.download', ''); save(); },
+  reset: () => { if (!confirm('هەمی داتا دێ هێنە ژێبرن و داتایێن نمایشی یێن نوی دێ هێنە دروستکرن. بەردەوام ببە؟')) return; const keep = { auth2: st.auth2, dev: st.dev, fpSalt: st.fpSalt, fpCheck: st.fpCheck }; st = Object.assign(defaults(), keep); seed(); save(); render(); toast('داتا هاتنە ڕێسێتکرن', 'ok'); },
+  fullscreen: () => document.documentElement.requestFullscreen?.(),
+  kScan: () => kScan(false), kUnknown: () => kScan(true),
+  kDo: (el) => kDo(ui.kiosk.emp, el.dataset.a, ui.kiosk.method || 'demo'),
+  kCancel: () => kSet({ phase: 'idle', mode: null, pin: '' }),
+  kPin: () => kPinOpen(),
+  kPinKey: (el) => kPinKey(el.dataset.d),
+  pinGen: (el) => { const i = document.getElementById('empPin'); i.value = pinRandom(el.dataset.id || null); i.focus(); i.select(); toast('ژمارا نوی: ' + i.value + ' — پاشەکەفت بکە و بدە کارمەندی', 'ok'); },
+  kMode: (el) => { const a = el.dataset.a; ui.kiosk.mode = ui.kiosk.mode === a ? null : a; render(); clearTimeout(kModeTimer); if (ui.kiosk.mode) kModeTimer = setTimeout(() => { if (ui.kiosk.phase === 'idle') { ui.kiosk.mode = null; render(); } }, 20000); if (ui.kiosk.mode && isReal() && hasKey()) kScanReal(); },
+  devTest: async () => {
+    ui.devTest = { busy: true }; render();
+    try { const c = await sgCapture(); ui.devTest = { ok: true, q: c.q }; audit('device.test', `${devName()} — quality ${c.q}`); }
+    catch (err) { ui.devTest = { ok: false, msg: err.message }; }
+    save(); if (route() === 'devices') render();
+  },
+  clearAll: () => { if (!confirm('هەمی کارمەند، تۆمار و پەنجەمۆر دێ هێنە ژێبرن (بێ داتایێن نمایشی). بەردەوام ببە؟')) return;
+    const keep = { auth2: st.auth2, dev: st.dev, fpSalt: st.fpSalt, fpCheck: st.fpCheck, settings: st.settings, shifts: st.shifts }; st = Object.assign(defaults(), keep); audit('data.clear', 'دەستپێکرنا نوی بێ داتایێن نمایشی'); save(); render(); toast('داتا هاتنە ژێبرن', 'ok'); },
+};
+const F = {
+  async fpUnlock(fd) {
+    if (CLOUD.on ? !st.fpCheck : !checkLogin(creds().user, fd.get('pw'))) {
+      if (!CLOUD.on) return toast('پەیڤا نهێنی نە دروستە', 'err');
+      try { const r = await api('/api/login', { user: creds().user === DEFAULT_USER ? DEFAULT_USER : creds().user, pw: fd.get('pw') }, false); api('/api/logout', {}).catch(() => {}); void r; } catch (e) { return toast(e.message, 'err'); }
+    }
+    let ok = false; try { ok = await unlockKey(fd.get('pw')); } catch { ok = false; }
+    if (!ok) return toast(window.crypto && crypto.subtle ? 'نەشیا پەنجەمۆران ڤەکەت — ئەو ب پەیڤەکا نهێنی یا دی هاتینە پاراستن' : 'ئەڤ پەڕە پێدڤی ب HTTPS هەیە', 'err');
+    toast('پەنجەمۆر هاتنە ڤەکرن', 'ok'); render();
+  },
+  devCfg(fd) {
+    const n = (k, lo, hi) => Math.min(hi, Math.max(lo, Math.round(Number(fd.get(k)) || DEV0[k])));
+    let url = String(fd.get('url') || '').trim();
+    if (!/^https?:\/\/[^\s]+$/i.test(url)) return toast('ناڤونیشان نە دروستە', 'err');
+    const mode = MODES[fd.get('mode')] ? fd.get('mode') : 'demo', changed = mode !== dev().mode;
+    if (changed && MODES[mode]) { url = MODES[mode].url; fd.set('thr', MODES[mode].thr); } // sensible defaults per reader
+    st.dev = { mode, url, lic: String(fd.get('lic') || '').trim(), thr: n('thr', 1, 199), q: n('q', 1, 100), eq: n('eq', 1, 100), timeout: n('timeout', 2000, 60000) };
+    ui.devTest = null; audit('device.settings', `${st.dev.mode} ${url}`); save(); render(); toast('ڕێکخستنێن ئامێری هاتنە پاشەکەفتکرن', 'ok');
+  },
+  async login(fd) {
+    if (CLOUD.on) {
+      const user = String(fd.get('user') || '').trim().toLowerCase(), pw = String(fd.get('pw') || '');
+      let r;
+      try { r = await api('/api/login', { user, pw }, false); }
+      catch (e) {
+        if (!e.net) return toast(e.message, 'err');
+        if (!checkLogin(user, pw)) return toast('سێرڤەر ناهێتە گەهاندن و پەیڤا نهێنی ل ڤی ئامێری نە دروستە', 'err');
+        sessionStorage.setItem('fap-auth', '1'); setSync('off'); try { await unlockKey(pw); } catch { /* */ } render(); return toast('ئۆفلاین — داتا ل ڤی ئامێری دهێنە پاراستن و پاشی دهێنە هنارتن', 'err');
+      }
+      CLOUD.token = r.token; localStorage.setItem('fap-token', r.token); sessionStorage.setItem('fap-auth', '1');
+      try { await cloudFirst(); } catch (e) { setSync(e.net ? 'off' : 'err', e.message); }
+      try { await unlockKey(pw); } catch { /* no WebCrypto */ }
+      if (r.mustChange) { ui.mustChange = true; ui.loginPw = pw; }
+      audit('auth.login', user + ' ☁'); save(); render(); return;
+    }
+    const lock = +localStorage.getItem('fap-lock') || 0;
+    if (Date.now() < lock) return toast(`گەلەک جاران خەلەت بوو — ${Math.ceil((lock - Date.now()) / 1000)} چرکە ڕاوەستە`, 'err');
+    const user = String(fd.get('user') || '').trim().toLowerCase();
+    if (!checkLogin(user, fd.get('pw'))) {
+      const n = (+localStorage.getItem('fap-fails') || 0) + 1;
+      if (n >= 5) { localStorage.setItem('fap-lock', Date.now() + 30000); localStorage.setItem('fap-fails', 0); } else localStorage.setItem('fap-fails', n);
+      audit('auth.failed', user); save(); return toast('ناڤ یان پەیڤا نهێنی نە دروستە', 'err');
+    }
+    localStorage.setItem('fap-fails', 0); sessionStorage.setItem('fap-auth', '1'); audit('auth.login', user);
+    try { await unlockKey(fd.get('pw')); } catch { /* no WebCrypto here (plain http) — real fingerprints stay locked */ }
+    save(); render();
+  },
+  empSave(fd, f) {
+    const id = f.dataset.id, code = fd.get('code').trim();
+    if (st.employees.some((e) => e.code === code && e.id !== id)) return toast('ئەڤ ژمارە یا کارمەندی بەری نوکە هەیە', 'err');
+    const off = +fd.get('off');
+    const pin = String(fd.get('pin') || '').trim();
+    if (pin && !pinOk(pin)) return toast('ژمارا تایبەت دڤێت ٤ تا ٨ ژمارە بن', 'err');
+    if (pin && pinOwner(pin, id)) return toast('ئەڤ ژمارا تایبەت یا کارمەندەکێ دی یە — ژمارەکا دی هەلبژێرە', 'err');
+    const data = { name: fd.get('name').trim(), code, phone: fd.get('phone').trim(), dept: fd.get('dept').trim(), title: fd.get('title').trim(), hire: fd.get('hire'), shift: fd.get('shift'), offDays: off ? [off] : [], salary: +fd.get('salary') || 0 };
+    let emp;
+    if (id) { emp = empById(id); Object.assign(emp, data); audit('employee.update', `${data.name} (${code})`); }
+    else { emp = { id: uid(), active: true, fp: [], ...data }; st.employees.push(emp); const n = parseInt(code.replace(/\D/g, ''), 10); if (n > st.seq) st.seq = n; audit('employee.create', `${data.name} (${code})`); }
+    if (pin) { emp.pinH = pinHash(emp.id, pin); audit('employee.pin', `${data.name} (${code}) — ژمارا تایبەت هاتە دانان`); }
+    else if (fd.get('pinDel')) { delete emp.pinH; audit('employee.pin', `${data.name} (${code}) — ژمارا تایبەت هاتە ژێبرن`); }
+    save(); closeModal(); render(); toast('ب سەرکەفتی هاتە پاشەکەفتکرن', 'ok');
+  },
+  manualPunch(fd) {
+    const e = empById(fd.get('emp'));
+    try { punch(e, fd.get('action'), 'manual', fd.get('note')); closeModal(); render(); toast(`${T.actions[fd.get('action')]} — ${e.name}`, 'ok'); } catch (err) { toast(err.message, 'err'); }
+  },
+  recSave(fd, f) {
+    const r = st.records.find((x) => x.id === f.dataset.id);
+    const inT = new Date(fd.get('in')).getTime(), outT = fd.get('out') ? new Date(fd.get('out')).getTime() : null;
+    if (outT && outT <= inT) return toast('دەمێ چوونێ دڤێت پشتی هاتنێ بیت', 'err');
+    if (!outT && st.records.some((x) => x !== r && x.emp === r.emp && !x.out)) return toast('ئەڤ کارمەندە تۆمارەکا ڤەکری یا دی هەیە', 'err');
+    const brs = r.breaks.map((b, i) => ({ start: new Date(fd.get('bs' + i)).getTime(), end: fd.get('be' + i) ? new Date(fd.get('be' + i)).getTime() : null }));
+    for (const b of brs) {
+      if (b.start < inT || (outT && b.start > outT)) return toast('دەمێ پشوویێ دڤێت د ناڤبەرا هاتن و چوونێ دا بیت', 'err');
+      if (b.end && b.end <= b.start) return toast('هاتنا ژ پشوویێ دڤێت پشتی چوونا پشوویێ بیت', 'err');
+      if (outT && !b.end) return toast('هاتنا ژ پشوویێ نەهاتیە تۆمارکرن', 'err');
+    }
+    brs.forEach((b, i) => { r.breaks[i].start = b.start; r.breaks[i].end = b.end; });
+    if (r.breaks.length) { const m0 = metrics({ ...r, in: inT, out: outT }); if (m0.extra > 0 && r.brReview !== 'approved') r.brReview = 'pending'; if (!m0.extra) r.brReview = null; }
+    r.in = inT; r.out = outT; r.inM = 'manual'; if (outT) r.outM = 'manual'; r.autoClosed = false;
+    const m = metrics(r); if (m.ot > 0 && !r.otReview) r.otReview = 'pending'; if (!m.ot) r.otReview = null;
+    audit('attendance.correct', `${empById(r.emp)?.name} — ${r.date}: ${fd.get('note')}`); save(); closeModal(); render(); toast('هاتە ڕاستکرن', 'ok');
+  },
+  shiftSave(fd, f) {
+    const sh = shiftById(f.dataset.id); Object.assign(sh, { name: fd.get('name').trim(), start: fd.get('start'), hours: +fd.get('hours'), brk: +fd.get('brk'), color: fd.get('color') });
+    audit('shift.update', `${sh.name} ${sh.start} (${sh.hours}h)`); save(); render(); toast('شێفت هاتە پاشەکەفتکرن', 'ok');
+  },
+  settings(fd) {
+    const S = st.settings;
+    S.pinAllow = fd.has('pinAllow'); S.xsAllow = fd.has('xsAllow');
+    for (const [k, v] of fd.entries()) if (k !== 'pinAllow' && k !== 'xsAllow') S[k] = ['company', 'currency'].includes(k) ? String(v).trim() : Math.max(0, Number(v));
+    audit('settings.update', JSON.stringify(S)); save(); render(); toast('ڕێکخستن هاتنە پاشەکەفتکرن', 'ok');
+  },
+  async firstPw(fd) {
+    if (fd.get('pw') !== fd.get('pw2')) return toast('هەردوو پەیڤ نە وەکهەڤن', 'err');
+    const nf = new FormData(); nf.set('cur', ui.loginPw || ''); nf.set('pw', fd.get('pw'));
+    if (await F.changePw(nf, { reset() {} })) { ui.mustChange = false; ui.loginPw = null; render(); }
+  },
+  async changePw(fd, f) {
+    const c = creds();
+    if (CLOUD.on) {
+      try { await api('/api/password', { cur: fd.get('cur'), pw: fd.get('pw') }); } catch (e) { toast(e.message, 'err'); return false; }
+    } else if (!checkLogin(c.user, fd.get('cur'))) return toast('پەیڤا نهێنی یا نوکە نە دروستە', 'err');
+    if (window.crypto && crypto.subtle && st.fpSalt) {
+      try { await rekey(fd.get('cur'), fd.get('pw')); } catch { return toast('نەشیا پەنجەمۆران ب پەیڤا نوی ئینکریپت بکەت — پەیڤ نەهاتە گوهۆڕین', 'err'); }
+    }
+    st.auth2 = { user: c.user, h: sha256(`fap:${c.user}:${fd.get('pw')}`) }; audit('auth.password_change', c.user); save(); f.reset(); toast('پەیڤا نهێنی هاتە گوهۆڕین', 'ok'); return true;
+  },
+};
+const C = {
+  empFilter: applyEmpFilter,
+  attDate: (el) => { ui.attDate = el.value || today(); render(); },
+  rosterShift: (el) => { const e = empById(el.dataset.id); e.shift = el.value; audit('shift.assign', `${e.name} → ${empShift(e).name}`); save(); toast('هاتە گوهۆڕین', 'ok'); },
+  rosterOff: (el) => { const e = empById(el.dataset.id); e.offDays = +el.value ? [+el.value] : []; audit('shift.offday', `${e.name} → ${T.weekdays[+el.value] || '—'}`); save(); toast('هاتە گوهۆڕین', 'ok'); },
+  brFrom: (el) => { ui.brFrom = el.value || addDk(today(), -6); render(); },
+  repMonth: (el) => { ui.repMonth = el.value || monthNow(); render(); },
+  repDate: (el) => { ui.repDate = el.value || today(); render(); },
+  repEmp: (el) => { ui.repEmp = el.value; render(); },
+  repShift: (el) => { ui.repShift = el.value; render(); },
+  salMonth: (el) => { ui.salMonth = el.value || monthNow(); render(); },
+  salOk: (el) => { const k = el.dataset.key; if (el.checked) st.salaryOk[k] = true; else delete st.salaryOk[k]; audit('salary.' + (el.checked ? 'approve' : 'unapprove'), k.split('|').slice(1).join(' ') + ' — ' + empById(k.split('|')[0])?.name); save(); render(); },
+  kPick: (el) => { ui.kiosk.pick = el.value; },
+  mpEmp: (el) => { const e = empById(el.value), sel = $('#mpAct'); if (!e) return; const s = empState(e, { ignoreDup: true });
+    sel.innerHTML = s.allowed ? s.allowed.map((a) => `<option value="${a}">${T.actions[a]}</option>`).join('') : `<option value="">${esc(K_MSG[s.reason][0])}</option>`; },
+  restore: (el) => { const file = el.files[0]; if (!file) return; const rd = new FileReader();
+    rd.onload = () => { try { const d = JSON.parse(rd.result); if (!Array.isArray(d.employees) || !Array.isArray(d.records)) throw new Error(); const auth = st.auth2, oldSalt = st.fpSalt, oldDev = st.dev; st = Object.assign(defaults(), d); st.auth2 = auth; if (!d.dev) st.dev = oldDev; if (st.fpSalt !== oldSalt) sessionStorage.removeItem('fap-k'); audit('backup.restore', file.name); save(); render(); toast('داتا هاتنە ڤەگەڕاندن', 'ok'); } catch { toast('فایلا پاشەکەفتێ نە دروستە', 'err'); } };
+    rd.readAsText(file); },
+};
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('[data-act]');
+  if (t && A[t.dataset.act]) { A[t.dataset.act](t, ev); return; }
+  if (ev.target === $('#modal')) closeModal();
+  if (ui.notifOpen && !ev.target.closest('.top')) { ui.notifOpen = false; render(); }
+});
+document.addEventListener('submit', (ev) => { const f = ev.target; if (F[f.dataset.form]) { ev.preventDefault(); F[f.dataset.form](new FormData(f), f); } });
+document.addEventListener('change', (ev) => { const t = ev.target.closest('[data-chg]'); if (t && C[t.dataset.chg]) C[t.dataset.chg](t); });
+document.addEventListener('input', (ev) => { if (ev.target.dataset.inp === 'empFilter') applyEmpFilter(); if (ev.target.dataset.inp === 'repQ') applyRepFilter(); });
+/* chart tooltips */
+(() => { const tip = document.createElement('div'); tip.id = 'tip'; document.body.appendChild(tip);
+  document.addEventListener('mousemove', (ev) => { const t = ev.target.closest && ev.target.closest('[data-tip]');
+    if (!t) { tip.style.opacity = 0; return; }
+    tip.textContent = t.getAttribute('data-tip'); tip.style.opacity = 1;
+    const w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = Math.min(innerWidth - w - 8, Math.max(8, ev.clientX - w / 2)) + 'px'; tip.style.top = Math.max(8, ev.clientY - h - 14) + 'px'; }); })();
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape') closeModal();
+  if (ui.kiosk && ui.kiosk.phase === 'pin' && location.hash.startsWith('#/kiosk') && !document.querySelector('#modal.on')) {
+    if (/^[0-9]$/.test(ev.key)) kPinKey(ev.key); else if (ev.key === 'Backspace') kPinKey('del'); else if (ev.key === 'Enter') kPinKey('ok'); else return;
+    ev.preventDefault();
+  }
+});
+window.addEventListener('hashchange', () => { closeModal(); render(); window.scrollTo(0, 0); });
+window.addEventListener('storage', (ev) => { if (ev.key === KEY) { load(); render(); } }); // keep kiosk tab and admin tab in sync
+
+/* ---------- clock & live refresh ---------- */
+setInterval(() => {
+  const now = Date.now();
+  $$('[data-clock]').forEach((el) => (el.textContent = fmtTS(now)));
+  $$('[data-since]').forEach((el) => { const sec = +el.dataset.base + (now - +el.dataset.since) / 1000; el.textContent = msTxt(sec); el.style.color = sec > +el.dataset.allow ? 'var(--c-late)' : ''; });
+  $$('[data-countdown]').forEach((el) => (el.textContent = Math.max(0, Math.ceil((+el.dataset.countdown - now) / 1000))));
+}, 1000);
+setInterval(() => {
+  autoClose();
+  const r = route(), busy = $('#modal').classList.contains('on') || ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName);
+  if (!busy && ['dashboard', 'attendance'].includes(r)) render();
+}, 20000);
+
+/* ---------- start ---------- */
+if (localStorage.getItem('fap-theme') === 'light') document.documentElement.classList.add('light');
+load(); autoClose(); render(); cloudBoot();
+</script>
+</body>
+</html>

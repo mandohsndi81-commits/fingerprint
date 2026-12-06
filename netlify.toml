@@ -1,0 +1,14 @@
+# Netlify hosts only static files, so it publishes this folder as is.
+# The full server version (server/ + web/) needs Node.js + PostgreSQL and cannot run on Netlify.
+[build]
+  base = ""
+  publish = "."
+  command = "echo 'Static site: no build needed'"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Strict-Transport-Security = "max-age=31536000"
